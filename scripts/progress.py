@@ -31,12 +31,23 @@ def resolve(turn, retired):
 
 
 def project(store, key):
-    """回放已判题次，计算未校准时的错次、覆盖及独立复验结果。"""
+    """回放已判题次，按有效规则分别累计正负贡献并重算错题。"""
     points = current(store, key)
     retired = store.get("retired", key, {})
+    policy = store.get("policy", key, {})
+    rules = {i: store.get("rule", rid) for i, rid in policy.items()}
+    seen = {i: set() for i in points}
     rows = {
         i: dict(
-            status=UNKNOWN, wrong=0, open=[], tested=False, history=[], contributions=[]
+            status=UNKNOWN,
+            wrong=0,
+            open=[],
+            tested=False,
+            history=[],
+            contributions=[],
+            positive=0,
+            negative=0,
+            similar=0,
         )
         for i in points
     }
@@ -48,7 +59,7 @@ def project(store, key):
         if not t["grades"]:
             continue
         grade = t["grades"][-1]
-        if grade.get("pending"):
+        if grade.get("pending") or grade.get("excluded"):
             continue
         if epoch != points[pid]["epoch"]:
             if row["status"] == UNKNOWN:
@@ -67,9 +78,56 @@ def project(store, key):
             and t["variant"]
             and t["independent"]
             and row["open"]
+            and t["original"] not in seen[pid]
         ):
             row["resolved"] = t["id"]
             row["open"] = []
+        repeated = bool(seen[pid]) and (
+            not t["independent"] or t["original"] in seen[pid]
+        )
+        seen[pid].add(t["original"])
+        rule = rules.get(pid)
+        if not rule or rule["epoch"] != epoch:
+            continue
+        values = rule["values"]
+        mapped = values["map"].get(str(grade["score"]))
+        if not mapped or mapped["category"] != grade["category"]:
+            row.setdefault("unmapped", []).append(t["id"])
+            continue
+        # 只折减同类重复作答，几何衰减使无限换皮的总贡献有界。
+        if repeated:
+            row["similar"] += 1
+        factor = values["discount"] ** row["similar"] if repeated else 1
+        weight = values["weight"] * factor
+        pos = mapped["pos"] * weight
+        neg = mapped["neg"] * weight
+        row["positive"] += pos
+        row["negative"] += neg
+        row["contributions"].append(
+            dict(
+                tid=t["id"],
+                rule=rule["id"],
+                score=grade["score"],
+                category=mapped["category"],
+                similar=t["parent"] if repeated else None,
+                factor=factor,
+                weight=weight,
+                pos=pos,
+                neg=neg,
+            )
+        )
+    for pid, row in rows.items():
+        if not row["contributions"]:
+            continue
+        values = rules[pid]["values"]
+        strong = values["master"] is not None and row["positive"] >= values["master"]
+        weak = values["weak"] is not None and row["negative"] >= values["weak"]
+        if strong and weak:
+            row["conflict"] = True
+        elif strong:
+            row["status"] = KNOWN
+        elif weak:
+            row["status"] = WEAK
     return rows
 
 

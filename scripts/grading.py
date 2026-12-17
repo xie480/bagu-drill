@@ -74,6 +74,8 @@ def feedback(turn, reply):
     if reply == QUIET:
         return {}
     g = turn["grades"][-1]
+    if g.get("excluded"):
+        return {"已排除": g["reason"]}
     if g.get("pending"):
         return {"待复核": g["reason"]}
     result = dict(score=g["score"], goal=turn["material"]["goal"], analysis=g["reason"])
