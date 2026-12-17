@@ -78,6 +78,19 @@ def prepare(batch, p):
                     jobs.append(name)
             else:
                 valid &= checked
+    job_urls = {
+        urlsplit(v["url"])._replace(fragment="").geturl()
+        for v in refs.values()
+        if v["type"] == "面经"
+    }
+    require(
+        all(
+            urlsplit(v["url"])._replace(fragment="").geturl() not in job_urls
+            for v in refs.values()
+            if v["type"] in TECH
+        ),
+        "相同原文不能同时充当两类依据",
+    )
     require(len({r["claim"] for r in p["rubric"]}) == len(p["rubric"]), "评分要点重复")
     fields(batch, "stack", "version")
     point = {
@@ -152,6 +165,14 @@ def coverage(points, config=None):
     return dict(total=len(rows), ready=sum(x["ready"] for x in rows), points=rows)
 
 
+def withdraw(store, key, pid, reason):
+    """撤下已失去技术基础的生效规则，保留原始审计记录。"""
+    policy = store.get("policy", key, {})
+    if pid in policy:
+        store.put("withdrawal", policy.pop(pid), dict(reason=reason, at=now()))
+        store.put("policy", key, policy)
+
+
 def ingest(store, q):
     """原子接入增量批次，内容变化追加快照并撤销旧确认。"""
     b = q["batch"]
@@ -177,12 +198,14 @@ def ingest(store, q):
         )
         # 技术主张或条件变更才切断原证据，纯出处更新保留进度。
         reset = old and (
-            any(old[k] != p[k] for k in ("condition", "rubric", "technical"))
+            any(old[k] != p[k] for k in ("condition", "technical", "level"))
+            or [r["claim"] for r in old["rubric"]] != [r["claim"] for r in p["rubric"]]
             or raw.get("invalidate") is True
         )
         epoch = old["epoch"] if old and not reset else fingerprint
         if reset:
             fields(raw, "reason")
+            withdraw(store, key, pid, raw["reason"])
             epoch = digest([epoch, old["epoch"], now()])
         point = dict(
             p,
@@ -240,6 +263,7 @@ def reorganize(store, q):
             "不同判据不能自动合并证据",
         )
     retired = store.get("retired", key, {})
+    withdraw(store, key, pid, q["reason"])
     retired[pid] = dict(
         targets=targets,
         reason=q["reason"],

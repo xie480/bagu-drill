@@ -91,7 +91,38 @@ def guard(path, wait):
         yield
 
 
-def inspect(db):
+def check_links(db):
+    """检查文档间业务外键，拒绝题序、资料、规则与作答引用断裂的副本。"""
+    store = Store(db)
+    sessions = store.all("session")
+    turns = store.all("turn")
+    materials = store.all("material")
+    rules = store.all("rule")
+    issue = "用户库业务引用损坏，请保全原件并核对备份"
+    listed = []
+    for sid, session in sessions.items():
+        for tid in session["turns"]:
+            require(tid in turns and turns[tid]["sid"] == sid, issue)
+            listed.append(tid)
+    require(len(listed) == len(turns) and set(listed) == turns.keys(), issue)
+    for t in turns.values():
+        require(t["material"] == materials.get(t["material"]["snapshot"]), issue)
+        require(not t["grades"] or t["answers"], issue)
+        require(not t["rule"] or t["rule"] in rules, issue)
+        require(not t["parent"] or t["parent"] in turns, issue)
+    for catalog in store.all("catalog").values():
+        for p in catalog.values():
+            require(materials.get(p["snapshot"]) == p, issue)
+    for rule in rules.values():
+        require(rule["samples"].keys() <= turns.keys(), issue)
+    for policy in store.all("policy").values():
+        require(set(policy.values()) <= rules.keys(), issue)
+    for slot in ("active", "finishing"):
+        sid = store.get("state", slot)
+        require(not sid or sid in sessions, issue)
+
+
+def inspect(db, links=True):
     """检查应用身份、存储版本、表和完整性，返回当前格式号。"""
     version = db.execute("PRAGMA user_version").fetchone()[0]
     require(
@@ -106,6 +137,8 @@ def inspect(db):
     )
     db.execute("SELECT kind,id,body FROM records LIMIT 0")
     db.execute("SELECT seq,request,digest,action,at,result FROM receipts LIMIT 0")
+    if links:
+        check_links(db)
     return version
 
 
@@ -113,6 +146,7 @@ def backup(db, path):
     """从已打开的库生成独立一致副本，校验后返回文件名。"""
     name = uid() + ".bak"
     dest = path.with_name(name)
+    check_links(db)
     with closing(sqlite3.connect(dest)) as copy:
         db.backup(copy)
         inspect(copy)
@@ -198,7 +232,7 @@ def connect(init=False, wait=WAIT_SECONDS):
             )
         ) as db:
             db.execute("PRAGMA foreign_keys=ON")
-            migrate(db, path, 0 if fresh else inspect(db))
+            migrate(db, path, 0 if fresh else inspect(db, links=False))
             with db:
                 db.execute("BEGIN")
                 yield db

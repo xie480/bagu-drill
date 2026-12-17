@@ -12,6 +12,6 @@ pending 列出待复核。用 dispute* 带 sid、tid、reason 隔离已判结果
 
 ## 证据充分才调整
 
-不为凑齐参数生成样本。对照 plan.samples 和 evidence 核实真实作答、相同口径、反复不一致及新条件下的跨场表现。逐项论证取值和反例，复查支持才提交。仅具备结构化字段不代表统计依据充分。用户不必自行给数。
+不为凑齐参数生成样本。对照 plan.samples 和 evidence 核实真实作答、相同口径、反复不一致及新条件下的跨场表现。逐项论证取值和反例，复查支持才提交。至少引用一组原题与相似重复作答，并与后续跨场独立变式对照。仅具备结构化字段不代表统计依据充分。用户不必自行给数。
 
 calibrate* 带 stack、version、pid、previous（前规则 ID，首次 null）、samples（真实题次 ID 数组）、verified_real=true、reason、comparison、review 和 values、basis。后两者均包含以下五键，basis 各写对应推导、证据引用和调整理由。values 中 map 按已验证整数分字符串映射到 category、pos、neg 三字段，未支持的分数留空缺。weight 是该能力同难度题族的题权，discount 是重复贡献的几何折减系数，master 与 weak 分别为正负阈值，未校准方向用 null。缺少题权或折减依据时不发布。按当前技术口径回放历史，核对返回的 before、after。有争议时撤出相关样本及依赖它的生效规则，复核后重新评估。

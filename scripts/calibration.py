@@ -34,6 +34,7 @@ def samples(store, key, pid):
             category=grade["category"],
             reason=grade["reason"],
             at=grade["at"],
+            parent=t["parent"],
             variant=t["independent"],
             sid=t["sid"],
             original=t["original"],
@@ -70,6 +71,10 @@ def calibrate(store, q):
             for v in subset.values()
         ),
         "缺少后续跨场独立变式对照",
+    )
+    require(
+        any(s["parent"] in subset and not s["variant"] for s in subset.values()),
+        "缺少同类重复与原题的折减对照",
     )
     values = q["values"]
     allowed = {"map", "weight", "discount", "master", "weak"}
