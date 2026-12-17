@@ -1,0 +1,181 @@
+"""在真实文件库上逐请求重连，模拟 Codex 与本地入口协作。"""
+
+from test_storage import Isolated, s
+from test_catalog import load, c
+import session as x
+import grading as g
+
+CONFIG = dict(
+    stack="MySQL",
+    version="8.4",
+    scene="校招",
+    role="后端",
+    job="Java 后端",
+    rank="应届",
+    mode=x.STEP,
+    reply=g.FULL,
+)
+
+
+def judgement(text="我的回答", category=g.RIGHT, kind=g.NORMAL):
+    """按隔离样本构造语义评价，供状态机测试。"""
+    score = {g.RIGHT: 5, g.PART: 3, g.WRONG: 0}[category]
+    marks = []
+    for i in range(2):
+        hit = category == g.RIGHT or (category == g.PART and i == 0)
+        marks.append(
+            dict(hit=hit, quote=text if hit else "", reason=f"测试要点{i} {hit}")
+        )
+    return dict(
+        score=score,
+        reason="测试理由",
+        category=category,
+        parts=[dict(score=score, reason="测试分析", marks=marks, kind=kind)],
+    )
+
+
+class Flow(Isolated):
+    """为场次测试提供反复断开连接的操作接口。"""
+
+    def call(self, fn, **payload):
+        """对写请求生成独立标识并通过事务执行，返回业务结果。"""
+        with s.connect() as db:
+            store = s.Store(db)
+            return store.apply(
+                dict(payload, action=fn.__name__, request=s.uid(), rev=s.revision(db)),
+                fn,
+            )["data"]
+
+    def read(self, fn, **payload):
+        """只读操作在新连接执行。"""
+        with s.connect() as db:
+            return fn(s.Store(db), payload)
+
+    def setUp(self):
+        """初始化并确认分发资料。"""
+        super().setUp()
+        r = self.call(c.ingest, batch=load())
+        self.call(
+            c.confirm, stack="MySQL", version="8.4", token=r["token"], complete=True
+        )
+
+    def begin(self, **changes):
+        """根据覆盖项开场，返回场次标识。"""
+        return self.call(x.start, select=dict(CONFIG, **changes), confirmed=True)["sid"]
+
+    def ask(self, sid, text="如何分析实际现象？", **options):
+        """依据实际候选冻结一道隔离测试题。"""
+        pick = self.read(x.candidate, sid=sid, **options)
+        r = self.call(
+            x.ask,
+            sid=sid,
+            pid=pick["candidate"],
+            snapshot=pick["snapshot"],
+            question=text,
+            difference="更换场景",
+            **options,
+        )
+        self.assertEqual(set(r), {"tid", "condition", "question"})
+        return dict(sid=sid, tid=r["tid"])
+
+
+class SessionTests(Flow):
+    """检验展示、锁定、追问、判分和收尾。"""
+
+    def test_panel(self):
+        """面板完整，历史按编号预填，显式选择优先。"""
+        panel = self.read(x.panel, select={"stack": "MySQL"})
+        self.assertEqual(
+            [len(panel[k]) for k in ("scenes", "modes", "replies")], [2, 4, 3]
+        )
+        self.assertEqual(panel["profiles"][0]["rating"], "暂无画像证据")
+        self.assertNotIn("stack", panel["missing"])
+        for config in (
+            dict(rank=""),
+            dict(mode=x.RETRY),
+            dict(scene="社招", role="前端"),
+            dict(version="5.7"),
+        ):
+            with self.assertRaises(s.Invalid):
+                self.begin(**config)
+        sid = self.begin()
+        with self.assertRaises(s.Invalid):
+            self.begin()
+        with self.assertRaises(s.Invalid):
+            self.read(x.candidate, sid=sid, mode=x.HARD)
+        self.call(x.end, sid=sid)
+        data = self.read(x.panel, number=1, select={"rank": "初级"})
+        self.assertEqual(data["selected"]["rank"], "初级")
+        self.assertEqual(data["missing"], ["mode", "reply"])
+
+    def test_modes(self):
+        """不同模式与场景有可验证的资格和优先级差异。"""
+        picks = []
+        for mode, scene in [
+            (x.FAST, "校招"),
+            (x.FAST, "社招"),
+            (x.STEP, "校招"),
+            (x.HARD, "社招"),
+        ]:
+            sid = self.begin(mode=mode, scene=scene)
+            picks.append(self.read(x.candidate, sid=sid))
+            self.call(x.end, sid=sid)
+        self.assertNotEqual(picks[0]["support"], picks[1]["support"])
+        self.assertEqual(picks[2]["level"], "基础")
+        self.assertEqual(picks[3]["level"], "挑战")
+
+    def test_feedback(self):
+        """反馈模式不改变内部判分，判分后重复提交会失败。"""
+        for reply in g.REPLIES:
+            sid = self.begin(reply=reply)
+            ref = self.ask(sid)
+            with self.assertRaises(s.Invalid):
+                self.read(x.evidence, **ref)
+            self.call(x.answer, **ref, slot=0, text="我的回答")
+            self.assertEqual(self.read(x.resume, sid=sid)["stage"], "待判")
+            with self.assertRaises(s.Invalid):
+                self.call(x.grade, **ref, grade=judgement("不存在"))
+            feedback = self.call(x.grade, **ref, grade=judgement())
+            self.assertEqual("reference" in feedback, reply == g.FULL)
+            self.assertEqual("score" in feedback, reply != g.QUIET)
+            self.assertEqual(self.read(x.resume, sid=sid)["feedback"], feedback)
+            with self.assertRaises(s.Invalid):
+                self.call(x.grade, **ref, grade=judgement())
+            with self.assertRaises(s.Invalid):
+                self.ask(sid, "如何分析实际现象?")
+            self.call(x.end, sid=sid)
+            self.assertEqual(len(self.read(x.recap, sid=sid)["turns"][0]["grades"]), 1)
+
+    def test_follow(self):
+        """含结束字样的技术回答原样保留，追问额度跨连接有效。"""
+        sid = self.begin()
+        ref = self.ask(sid)
+        self.assertEqual(self.read(x.resume, sid=sid)["stage"], "待答")
+        self.call(x.answer, **ref, slot=0, text="事务结束后停止等待")
+        self.call(x.follow, **ref, text="何时释放？", index=1)
+        self.assertEqual(self.read(x.resume, sid=sid)["slot"], 1)
+        with self.assertRaises(s.Invalid):
+            self.call(x.follow, **ref, text="再解释？", index=0)
+        self.call(x.answer, **ref, slot=1, text="提交")
+        grade = judgement("事务结束后停止等待")
+        grade["parts"] += judgement("提交")["parts"]
+        self.call(x.grade, **ref, grade=grade)
+        self.ask(sid, "还有哪些条件？")
+        self.call(x.end, sid=sid)
+        result = self.read(x.recap, sid=sid)
+        self.assertEqual(result["turns"][0]["answers"], ["事务结束后停止等待", "提交"])
+        self.assertEqual(result["unanswered"], [[2, "主问"]])
+        with self.assertRaises(s.Invalid):
+            self.read(x.candidate, sid=sid)
+
+    def test_stop(self):
+        """已停止时仅可补判主答，不能继续追问。"""
+        sid = self.begin()
+        ref = self.ask(sid)
+        self.call(x.answer, **ref, slot=0, text="我的回答")
+        self.call(x.follow, **ref, text="关键条件？", index=0)
+        self.assertEqual(self.call(x.end, sid=sid)["stage"], "待判")
+        self.call(x.grade, **ref, grade=judgement(category=g.PART))
+        self.assertEqual(self.read(x.recap, sid=sid)["unanswered"], [[1, "追问"]])
+        with self.assertRaises(s.Invalid):
+            self.call(x.answer, **ref, slot=1, text="迟到")
