@@ -16,7 +16,7 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 - init 显式创建空库。doctor 看格式和公开包。panel 可给 number（历史编号）和 select（配置子集）。finishing 非空时优先用该 sid 恢复补判。job_count 是岗位、场景符合的数量，coverage 的分母是全栈该版本可练点。有 pending 时接续场后检查。
 - 配置为 stack、version（精确字符串）、scene、role（来源岗位族，例如后端）、job（具体岗位）、rank（职级）、mode、reply。由明确的岗位推导岗位族，无法确定再询问。模式名称用 panel 的原值。
 - catalog 带 stack、version，可加 filter 对象含 scene、role，或 pid 查看核验详情。资料操作见 material.md。start* 使用 panel 同样的 number、select，带 confirmed=true，返回 sid。
-- profile 带 stack、version，可加 pid 下钻。单点返回字段 history 和 open 分别列出历史与未解决错题的 tid，不是操作名。跨窗口用 panel.active.sid 或已知 sid 恢复。
+- profile 带 stack、version，可加 pid 下钻。单点返回字段 history 和 open 分别列出历史与未解决错题的 tid，不是操作名。latest 是最近证据，links 中的 sid、tid 可传给 evidence。sessions 查看场次索引，material 带 snapshot 回查原始资料及 previous。跨窗口用 panel.active.sid 或已知 sid 恢复。
 
 ## 场内
 

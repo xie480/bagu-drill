@@ -44,8 +44,46 @@ def profile(store, q):
     """提供范围统计及可选的单点下钻。"""
     key = c.scope(q["stack"], q["version"])
     if "pid" in q:
-        return progress.project(store, key)[q["pid"]]
+        row = progress.project(store, key)[q["pid"]]
+        links = []
+        latest = None
+        for tid in row["history"]:
+            t = store.get("turn", tid)
+            link = dict(tid=tid, sid=t["sid"])
+            links.append(link)
+            grade = t["grades"][-1]
+            latest = dict(
+                link,
+                at=grade["at"],
+                score=grade["score"],
+                category=grade["category"],
+                reason=grade["reason"],
+            )
+        return dict(row, links=links, latest=latest)
     return progress.summary(store, key)
+
+
+def sessions(store, q):
+    """列出历史场次和题数，不直接返回用户原答或岗位详情。"""
+    rows = [
+        dict(
+            sid=i,
+            at=v["at"],
+            status=v["status"],
+            stack=v["config"]["stack"],
+            version=v["config"]["version"],
+            count=len(v["turns"]),
+        )
+        for i, v in store.all("session").items()
+    ]
+    return sorted(rows, key=lambda row: row["at"], reverse=True)
+
+
+def material(store, q):
+    """按快照指纹回查资料及上个版本，不替换当前资料。"""
+    value = store.get("material", q["snapshot"])
+    s.require(value, "未找到资料快照")
+    return value
 
 
 def pending(store, q):
@@ -72,6 +110,8 @@ def audit(store, q):
 
 
 READ = {
+    "material": material,
+    "sessions": sessions,
     "panel": x.panel,
     "catalog": catalog,
     "profile": profile,
