@@ -1,0 +1,72 @@
+{
+  "stack": "Redis",
+  "version": "7.0",
+  "sources": {
+    "i2": {
+      "url": "https://www.nowcoder.com/discuss/688423131152760832",
+      "locator": "成都 Java 社招面经（5年经验）_牛客网",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "面经",
+      "role": "后端",
+      "scene": "社招",
+      "origin": "https://www.nowcoder.com/discuss/688423131152760832"
+    },
+    "i4": {
+      "url": "https://www.nowcoder.com/feed/main/detail/88a5216f28524b4dbf40974b6d6d688a",
+      "locator": "后端社招面经_牛客网",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "面经",
+      "role": "后端",
+      "scene": "社招",
+      "origin": "https://www.nowcoder.com/feed/main/detail/88a5216f28524b4dbf40974b6d6d688a"
+    },
+    "redis": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+      "locator": "Redis persistence | Docs",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "官方",
+      "version": "7.0"
+    }
+  },
+  "points": [
+    {
+      "id": "aof",
+      "area": "持久化",
+      "goal": "重启时如何重建数据",
+      "condition": "Redis OSS 7.0，启用 AOF",
+      "level": "机制",
+      "terms": [
+        "AOF",
+        "追加文件"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "AOF 重写和持久化",
+          "checked": true
+        },
+        {
+          "ref": "i4",
+          "claim": "持久化恢复",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "redis",
+          "claim": "写操作追加到日志，重启可重放",
+          "checked": true
+        },
+        {
+          "ref": "redis",
+          "claim": "7.0 采用多段结构，至多一个基础文件和增量文件",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}
