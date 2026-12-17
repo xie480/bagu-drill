@@ -1,7 +1,7 @@
 """按栈与版本重建证据投影，原始题次始终保留。"""
 
 from catalog import current, ready
-from grading import WRONG, RIGHT
+from grading import WRONG, RIGHT, ECHO
 
 UNKNOWN = "未测"
 CHECK = "待验证"
@@ -68,12 +68,15 @@ def project(store, key):
         row["history"].append(t["id"])
         row["tested"] = True
         row["status"] = CHECK
-        if not grade["independent"]:
-            continue
-        if grade["category"] == WRONG:
+        # 猜错仍需复验，但不能用猜测推断稳定能力；复述不改变错题。
+        if grade["category"] == WRONG and not any(
+            part["kind"] == ECHO for part in grade["parts"]
+        ):
             row["wrong"] += 1
             row["open"].append(t["id"])
-        elif (
+        if not grade["independent"]:
+            continue
+        if (
             grade["category"] == RIGHT
             and t["variant"]
             and t["independent"]

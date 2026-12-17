@@ -55,6 +55,9 @@ def validate(turn, grade):
                 require(mark["quote"] in answer, "引文与原答不符")
             if mark["hit"]:
                 hits.add(i)
+    require(
+        grade["category"] != WRONG or len(hits) < size, "判错需指出未命中或矛盾要点"
+    )
     require(grade["category"] != RIGHT or len(hits) == size, "正确判定须覆盖全部要点")
     require(grade["category"] != PART or hits, "部分掌握须有命中依据")
     require(grade["score"] != 5 or grade["category"] == RIGHT, "满分与要点结论不符")

@@ -20,6 +20,7 @@ MODES = {
 }
 CONTEXT = ("stack", "version", "scene", "role", "job", "rank")
 OPTIONS = (*CONTEXT, "mode", "reply")
+MAX_FOLLOW = 100
 ACTIVE = "练习中"
 CLOSED = "已结束"
 
@@ -48,8 +49,14 @@ def panel(store, q):
     profiles = []
     for key, points in store.all("catalog").items():
         p = next(iter(points.values()))
+        job_count = (
+            sum(cat.ready(p, config) for p in points.values())
+            if config.get("scene") and config.get("role")
+            else None
+        )
         profiles.append(
             dict(
+                job_count=job_count,
                 stack=p["stack"],
                 version=p["version"],
                 confirmed=store.get("confirmed", key) == digest(points),
@@ -88,6 +95,7 @@ def panel(store, q):
         modes=MODES,
         replies=g.REPLIES,
         active=live and dict(sid=live["id"], config=live["config"]),
+        finishing=store.get("state", "finishing"),
         pending=[i for i, v in store.all("maintenance").items() if not v.get("done")],
     )
 
@@ -95,6 +103,7 @@ def panel(store, q):
 def start(store, q):
     """核验开场与模式资格，保存独立配置快照。"""
     require(not active(store), "先恢复或明确结束未完成场次")
+    require(not store.get("state", "finishing"), "先完成上场收尾补判或登记待复核")
     config = panel(store, q)["selected"]
     fields(config, *OPTIONS)
     require(q.get("confirmed") is True, "请确认本场岗位、职级和版本")
@@ -223,8 +232,12 @@ def choose(store, session, q):
     result = dict(
         excluded=dict(rejected),
         suggest=bool(core) and all(rows[i]["tested"] for i in core),
-        gaps=[i for i in core if not rows[i]["tested"]],
+        gaps=[
+            i for i, p in points.items() if cat.ready(p, cfg) and not rows[i]["tested"]
+        ],
     )
+    if result["suggest"]:
+        result["profile"] = summary(store, key)
     if not eligible:
         return dict(
             result,
@@ -316,7 +329,7 @@ def ask(store, q):
         independent=independent,
         difference=q.get("difference"),
         parent=prior and prior["id"],
-        rule=store.get("policy", key),
+        rule=store.get("policy", key, {}).get(pid),
         answers=[],
         grades=[],
         at=now(),
@@ -368,7 +381,11 @@ def follow(store, q):
         "未知要点",
     )
     question(q["text"], t["material"])
-    require(normalize(q["text"]) != normalize(t["question"]), "追问请聚焦缺失信息")
+    require(
+        len(q["text"]) <= MAX_FOLLOW
+        and normalize(q["text"]) != normalize(t["question"]),
+        "追问请聚焦缺失信息",
+    )
     t.update(follow=q["text"], focus=q["index"])
     store.put("turn", t["id"], t)
     return {"question": t["follow"]}
@@ -389,6 +406,10 @@ def grade(store, q):
         )
     t["grades"].append(result)
     store.put("turn", t["id"], t)
+    if session["status"] == CLOSED:
+        session["after"] = summary(store, t["key"])
+        store.put("session", t["sid"], session)
+        store.put("state", "finishing", None)
     return g.feedback(t, session["config"]["reply"])
 
 
@@ -436,7 +457,10 @@ def end(store, q):
     store.put("session", session["id"], session)
     store.put("state", "active", None)
     store.put("maintenance", session["id"], dict(done=False, at=now()))
-    return resume(store, q)
+    result = resume(store, q)
+    if result["stage"] == "待判":
+        store.put("state", "finishing", session["id"])
+    return result
 
 
 def recap(store, q):

@@ -36,6 +36,7 @@ def maintain(store, q):
     todo = plan(store, q)
     sid = q["sid"]
     task = todo["task"]
+    require(store.get("state", "finishing") != sid, "请先完成本场补判")
     require(not task["done"], "已完成本场检查")
     if "blocked" in q:
         fields(q, "blocked")
