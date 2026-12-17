@@ -1,5 +1,76 @@
 # 八股陪练代码架构落地方案
 
+## 首版实际实现（2026-12-18）
+
+以下记录对应现行代码。后面的原始方案保留决策依据，涉及拟议目录、当时的环境状态、尚未实施事项和未来时描述时，以本节为准。PRD v0.8 保持原样。未发现需要改写产品规则的冲突。
+
+### 从安装到一次判分
+
+安装程序只分发 Skill 所需文件。scripts/drill.py 从自身位置加载同目录模块和相邻 resources，按操作白名单分派。为便于独立安装，原方案的 application 与领域子包收拢成单文件模块。session 处理配置和选题，catalog 保存来源与资料版本，grading 校验 AI 的语义判定，progress 按需重放，calibration 审计规则，maintenance 管理收尾。提示词、CLI 字段、核验和复核分别见 [SKILL.md](../SKILL.md)、[调用协议](../references/protocol.md)、[接入说明](../references/material.md) 和 [维护说明](../references/maintenance.md)。
+
+用户发来答案后先保存原文，再由 AI 按 rubric 顺序提交逐项引文和得失。一次主答与一次可选追答只形成一个贡献。题目版本由规范化题干和资料快照共同确定。代码拦截原题重复、逐字复制判据及明显多问，Agent 还须判断换皮、语义暗示和真实结束意图。单个追问有 100 字符上限。end 后仍可补判，finishing 防止上场待判被新场掩盖。待办与结束状态独立。
+
+### 存储与迁移
+
+运行路径固定在当前用户 LOCALAPPDATA 下的 bagu-drill 目录。在锁内使用 SQLite 默认回滚日志，业务写请求由最新全库 rev 和唯一 request 保护。两个窗口竞争时只有一个旧修订能成功。相同请求回放原回执，不能用同一标识替换作答。每次 CLI 都重新打开连接，等待网络和自然语言判断期间不占库。文件锁等待上限为 3 秒。全库串行适合个人场景，代价是长历史回放和完整性检查会增加延迟。
+
+| 表或分区 | 内容及约束 |
+|---|---|
+| records(kind,id,body) | 前两列联合主键，body 必须是合法 JSON。Store 统一读写并参数绑定。文档间引用由业务事务校验，doctor、迁移及备份额外检查关联 |
+| receipts(seq,request,digest,action,at,result) | 全局递增修订、唯一请求、指纹、操作时间和可回放结果。回执也属于私有记录 |
+| catalog / material / retired / confirmed | 范围键由栈名和精确版本计算。稳定 id 代表能力，snapshot 指向不可变资料，epoch 划分有效技术口径。归并沿同判据链回放，拆分不复制掌握。确认绑定资料指纹 |
+| state / session / turn | 在练与收尾指针、编号岗位历史、场次快照、按序题次、原答、追问、复述和追加判分。主问题及追问在同一题次 |
+| policy / rule / withdrawal | 范围内当前指针、参数与样本对照、变更前后画像、撤回理由。题次保留出题时的规则引用 |
+| maintenance | 按场次保存离线原因、重核结果、新旧快照和校准结论 |
+
+storage.MIGRATIONS 仅向前追加。v1 创建 records 和 receipts，v2 添加按操作类型和序号的索引。application_id 校验库身份，user_version 标记格式。迁移前在线备份，在立即事务中执行 DDL 与版本登记。失败保留旧版，遇到更高版本停止。恢复先独立验证副本，再显式确认并归档旧库。操作细节见 [README](../README.md)。不要在持有写事务时调用同一连接的在线备份。
+
+### 画像如何解释
+
+按当前口径重新读取有效判分。总覆盖以同栈版本有双依据的不同考查点为分母，已有效判分的不同点为分子。岗位可练数另列。未答、被隔离及已撤销的判分不增加覆盖。错题按未解决数量降序取前五；有原错次且在新场景独立正确复验才能清除待复验列表。猜错保留复验需求，猜测与复述均不产生独立权重。
+
+首版只允许有真实对照的分数映射，未支持的分数不外推。题权适用于同一考查点、同一难度和技术口径下的题族。相似重复第 n 次的有效权重为 weight × discountⁿ，独立变式使用完整权重。正、负分别乘对应映射量后累计。两个阈值同时达到时保留冲突并列待验证。栈评级有薄弱点则提示薄弱，全部可练点达标才称已掌握，其余区分暂无证据与待验证。逐次贡献由原始事实和当前规则重建，历史规则及发布前后结果另存。
+
+真实身份、对照质量、技术主张变化需要 Agent 核实。代码要求实际留存的原答、评分、相似对照、跨场独立变式、逐项参数理由及复查，不内置任何正式映射表、权重或阈值。争议撤出贡献，若是生效样本还会撤下该规则。技术口径变化停用旧规则，保留原答和旧快照。新增技术版本独立接入。
+
+### MySQL 8.4 首版覆盖清单
+
+按大陆后端与相关数据库岗位的实际面经，交叉核对 MySQL 8.4 手册的数据类型、SQL、InnoDB、查询优化、管理及复制等章节。将缓冲池归入存储架构，恢复与复制分开，区分索引访问和执行计划。范围为 14 个领域、24 个点、13 个岗位出处与 24 个官方页面。每个点的具体问法依据、条件、同义词和逐要点关联可在 [公共资料包](../resources/mysql.json) 中按 id 查到。岗位来源是自述，按原始帖子去重。没有把分库分表经历用作原生分区的唯一证据。
+
+| 领域 | id | 能力 | 面经 | 手册章节 |
+|---|---|---|---|---|
+| 架构与存储引擎 | engine | 按事务要求选引擎 | [n2](https://www.nowcoder.com/discuss/353154936244477952)、[i2](https://www.nowcoder.com/discuss/688423131152760832) | [17.1](https://dev.mysql.com/doc/refman/8.4/en/innodb-introduction.html) |
+| 架构与存储引擎 | buffer | 热点数据访问路径 | [z0](https://www.nowcoder.com/discuss/468181393541976064) | [17.5.1](https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html) |
+| 表设计与类型 | string | 字符列存储选择 | [i2](https://www.nowcoder.com/discuss/688423131152760832) | [13.3.2](https://dev.mysql.com/doc/refman/8.4/en/char.html) |
+| SQL 与关联查询 | outer | 保留无匹配的左表记录 | [n2](https://www.nowcoder.com/discuss/353154936244477952)、[i2](https://www.nowcoder.com/discuss/688423131152760832) | [15.2.13.2](https://dev.mysql.com/doc/refman/8.4/en/join.html) |
+| 索引结构与访问 | secondary | 二级索引定位完整行 | [i1](https://www.nowcoder.com/feed/main/detail/8777fb14cf1a408c9a465456da64252d)、[j5](https://www.nowcoder.com/discuss/869996102093701120)、[i2](https://www.nowcoder.com/discuss/688423131152760832) | [17.6.2.1](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html) |
+| 索引结构与访问 | cover | 投影改变后的覆盖条件 | [j5](https://www.nowcoder.com/discuss/869996102093701120)、[i2](https://www.nowcoder.com/discuss/688423131152760832)、[i4](https://www.nowcoder.com/feed/main/detail/88a5216f28524b4dbf40974b6d6d688a) | [10.3.1](https://dev.mysql.com/doc/refman/8.4/en/mysql-indexes.html) |
+| 索引结构与访问 | prefix | 多列等值查找的前缀 | [j5](https://www.nowcoder.com/discuss/869996102093701120)、[i2](https://www.nowcoder.com/discuss/688423131152760832)、[j6](https://www.nowcoder.com/feed/main/detail/46c0aba953de44628a7ebba0a8876577) | [10.3.6](https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html) |
+| 优化器与执行计划 | plan | 解释访问计划 | [j5](https://www.nowcoder.com/discuss/869996102093701120)、[z7](https://www.nowcoder.com/discuss/353158134313197568)、[z4](https://www.nowcoder.com/discuss/353154226077507584) | [10.8.2](https://dev.mysql.com/doc/refman/8.4/en/explain-output.html) |
+| 观测与慢查询 | slow | 慢语句未记录的原因 | [j5](https://www.nowcoder.com/discuss/869996102093701120)、[j6](https://www.nowcoder.com/feed/main/detail/46c0aba953de44628a7ebba0a8876577)、[i2](https://www.nowcoder.com/discuss/688423131152760832) | [7.4.5](https://dev.mysql.com/doc/refman/8.4/en/slow-query-log.html) |
+| 事务与隔离 | levels | 事务可选的隔离等级 | [i1](https://www.nowcoder.com/feed/main/detail/8777fb14cf1a408c9a465456da64252d)、[j5](https://www.nowcoder.com/discuss/869996102093701120)、[i2](https://www.nowcoder.com/discuss/688423131152760832)、[z7](https://www.nowcoder.com/discuss/353158134313197568) | [17.7.2.1](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) |
+| MVCC 与可见性 | snapshot | 两次读取之间发生并发提交 | [i1](https://www.nowcoder.com/feed/main/detail/8777fb14cf1a408c9a465456da64252d)、[j5](https://www.nowcoder.com/discuss/869996102093701120)、[i2](https://www.nowcoder.com/discuss/688423131152760832) | [17.7.2.3](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html) |
+| 锁与并发控制 | range | 锁定读的扫描边界 | [i2](https://www.nowcoder.com/discuss/688423131152760832)、[z0](https://www.nowcoder.com/discuss/468181393541976064) | [17.7.2.1](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) |
+| 锁与并发控制 | gap | 临键锁的保护范围 | [i1](https://www.nowcoder.com/feed/main/detail/8777fb14cf1a408c9a465456da64252d)、[z0](https://www.nowcoder.com/discuss/468181393541976064)、[i2](https://www.nowcoder.com/discuss/688423131152760832) | [17.7.1](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html) |
+| 日志与崩溃恢复 | redo | 脏页未落盘时的恢复 | [n2](https://www.nowcoder.com/discuss/353154936244477952)、[z0](https://www.nowcoder.com/discuss/468181393541976064)、[j6](https://www.nowcoder.com/feed/main/detail/46c0aba953de44628a7ebba0a8876577) | [17.6.5](https://dev.mysql.com/doc/refman/8.4/en/innodb-redo-log.html) |
+| 日志与崩溃恢复 | undo | 事务旧版本从哪里来 | [n2](https://www.nowcoder.com/discuss/353154936244477952)、[i2](https://www.nowcoder.com/discuss/688423131152760832)、[j6](https://www.nowcoder.com/feed/main/detail/46c0aba953de44628a7ebba0a8876577) | [17.6.6](https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-logs.html) |
+| 复制与读写分离 | replicate | 副本重现源端修改 | [i1](https://www.nowcoder.com/feed/main/detail/8777fb14cf1a408c9a465456da64252d)、[n2](https://www.nowcoder.com/discuss/353154936244477952)、[i2](https://www.nowcoder.com/discuss/688423131152760832)、[j6](https://www.nowcoder.com/feed/main/detail/46c0aba953de44628a7ebba0a8876577) | [19.2](https://dev.mysql.com/doc/refman/8.4/en/replication-implementation.html) |
+| 复制与读写分离 | format | 复制事件的记录粒度 | [i2](https://www.nowcoder.com/discuss/688423131152760832) | [7.4.4.1](https://dev.mysql.com/doc/refman/8.4/en/binary-log-formats.html) |
+| 备份与时间点恢复 | recover | 误删前的恢复路径 | [n3](https://www.nowcoder.com/discuss/725030173451608064)、[n2](https://www.nowcoder.com/discuss/353154936244477952) | [9.5](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html)、[9.5.1](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery-binlog.html) |
+| 数据分布与扩展 | partition | 单表内的数据划分规则 | [part](https://www.nowcoder.com/feed/main/detail/7b142c98768f40c3b30609b6b6007203) | [26.1](https://dev.mysql.com/doc/refman/8.4/en/partitioning-overview.html) |
+| 访问安全 | bind | 用户输入如何作为查询值 | [j0](https://www.nowcoder.com/discuss/353157430307659776) | [15.5](https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html) |
+| 锁与并发控制 | deadlock | 相反顺序更新的等待关系 | [z4](https://www.nowcoder.com/discuss/353154226077507584) | [17.7.5](https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html) |
+| 索引结构与访问 | pages | 索引记录的物理位置 | [z4](https://www.nowcoder.com/discuss/353154226077507584)、[i2](https://www.nowcoder.com/discuss/688423131152760832)、[z7](https://www.nowcoder.com/discuss/353158134313197568) | [17.6.2.2](https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html) |
+| SQL 与关联查询 | set | 合并结果中的重复行 | [n2](https://www.nowcoder.com/discuss/353154936244477952) | [15.2.14](https://dev.mysql.com/doc/refman/8.4/en/set-operations.html) |
+| 表设计与类型 | fk | 父表删除的约束行为 | [n0](https://www.nowcoder.com/discuss/353159523638648832) | [15.1.20.5](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html) |
+
+范围不含全部版本与全部岗位。没有逐点核实的细目包括专用存储引擎、集群产品、GIS、存储程序、高级授权、在线 DDL 及特定补丁差异。选择其他条件须补资料。Redis 7.0 社招后端接入示例只有 AOF，不据此声称覆盖整个 Redis。
+
+---
+
+## 原始架构方案
+
+
 依据 [PRD v0.8](./PRD.md)（2026-12-18）。面向产品负责人和后续实现者，供拆分开发任务和验收使用。
 
 **架构建议**　在 Codex 会话中由 Agent 检索资料、提问和理解作答。配套本地代码掌管出题资格、场次进度和画像计算，SQLite 保存可追溯的事实。新增技术栈只增加资料和核验记录。验收时，从画像里的一次状态变化应能查回生效规则、原始作答、原题评分要点和对应版本的技术依据。
