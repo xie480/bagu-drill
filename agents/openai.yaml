@@ -1,0 +1,4 @@
+interface:
+  display_name: "八股陪练"
+  short_description: "逐题练习校招与社招技术八股，按真实作答复盘并安排错题复验"
+  default_prompt: "使用 $bagu-drill 帮我练习校招后端 MySQL 8.4 八股。"
