@@ -30,15 +30,15 @@
       "type": "官方",
       "version": "8.4"
     },
-    "j3": {
-      "url": "https://www.nowcoder.com/discuss/598987289603207168",
-      "locator": "腾讯校招实习后端开发二面：灵活而深入的八股最可怕_牛客网",
+    "z0": {
+      "url": "https://www.nowcoder.com/discuss/468181393541976064",
+      "locator": "美团 后端开发实习 一面_牛客网",
       "at": "2026-12-18",
       "checked": true,
       "type": "面经",
       "role": "后端",
       "scene": "校招",
-      "origin": "https://www.nowcoder.com/discuss/598987289603207168"
+      "origin": "https://www.nowcoder.com/discuss/468181393541976064"
     },
     "m19": {
       "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html",
@@ -128,15 +128,25 @@
       "type": "官方",
       "version": "8.4"
     },
-    "i3": {
-      "url": "https://www.nowcoder.com/discuss/353155979170750464",
-      "locator": "阿里社招Java面试经历_牛客网",
+    "z7": {
+      "url": "https://www.nowcoder.com/discuss/353158134313197568",
+      "locator": "本科三年社招后端开发面经 腾讯 虾皮 微众 富途 平安等_牛客网",
       "at": "2026-12-18",
       "checked": true,
       "type": "面经",
       "role": "后端",
       "scene": "社招",
-      "origin": "https://www.nowcoder.com/discuss/353155979170750464"
+      "origin": "https://www.nowcoder.com/discuss/353158134313197568"
+    },
+    "z4": {
+      "url": "https://www.nowcoder.com/discuss/353154226077507584",
+      "locator": "后台开发秋招面试总结（干货）_牛客网",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "面经",
+      "role": "后端",
+      "scene": "校招",
+      "origin": "https://www.nowcoder.com/discuss/353154226077507584"
     },
     "m11": {
       "url": "https://dev.mysql.com/doc/refman/8.4/en/explain-output.html",
@@ -236,6 +246,16 @@
       "type": "官方",
       "version": "8.4"
     },
+    "part": {
+      "url": "https://www.nowcoder.com/feed/main/detail/7b142c98768f40c3b30609b6b6007203",
+      "locator": "快手一面 3.26_牛客网",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "面经",
+      "role": "后端",
+      "scene": "校招",
+      "origin": "https://www.nowcoder.com/feed/main/detail/7b142c98768f40c3b30609b6b6007203"
+    },
     "m15": {
       "url": "https://dev.mysql.com/doc/refman/8.4/en/partitioning-overview.html",
       "locator": "MySQL :: MySQL 8.4 Reference Manual :: 26.1 Overview of Partitioning in MySQL",
@@ -257,6 +277,48 @@
     "prep": {
       "url": "https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html",
       "locator": "MySQL :: MySQL 8.4 Reference Manual :: 15.5 Prepared Statements",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "官方",
+      "version": "8.4"
+    },
+    "m17": {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html",
+      "locator": "MySQL :: MySQL 8.4 Reference Manual :: 17.7.5 Deadlocks in InnoDB",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "官方",
+      "version": "8.4"
+    },
+    "tree": {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html",
+      "locator": "MySQL :: MySQL 8.4 Reference Manual :: 17.6.2.2 The Physical Structure of an InnoDB Index",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "官方",
+      "version": "8.4"
+    },
+    "union": {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/set-operations.html",
+      "locator": "MySQL :: MySQL 8.4 Reference Manual :: 15.2.14 Set Operations with UNION, INTERSECT, and EXCEPT",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "官方",
+      "version": "8.4"
+    },
+    "n0": {
+      "url": "https://www.nowcoder.com/discuss/353159523638648832",
+      "locator": "网易数据库运维两面面经，已挂_牛客网",
+      "at": "2026-12-18",
+      "checked": true,
+      "type": "面经",
+      "role": "数据库运维",
+      "scene": "校招",
+      "origin": "https://www.nowcoder.com/discuss/353159523638648832"
+    },
+    "m20": {
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html",
+      "locator": "MySQL :: MySQL 8.4 Reference Manual :: 15.1.20.5 FOREIGN KEY Constraints",
       "at": "2026-12-18",
       "checked": true,
       "type": "官方",
@@ -313,7 +375,7 @@
       "core": true,
       "jobs": [
         {
-          "ref": "j3",
+          "ref": "z0",
           "claim": "写入路径中的 buffer pool",
           "checked": true
         }
@@ -540,8 +602,13 @@
           "checked": true
         },
         {
-          "ref": "i3",
+          "ref": "z7",
           "claim": "用 explain 分析查询",
+          "checked": true
+        },
+        {
+          "ref": "z4",
+          "claim": "慢查询执行计划",
           "checked": true
         }
       ],
@@ -629,8 +696,8 @@
           "checked": true
         },
         {
-          "ref": "i3",
-          "claim": "列举隔离级别",
+          "ref": "z7",
+          "claim": "默认隔离级别",
           "checked": true
         }
       ],
@@ -709,8 +776,8 @@
           "checked": true
         },
         {
-          "ref": "i3",
-          "claim": "隔离级别下的加锁区别",
+          "ref": "z0",
+          "claim": "行锁与临键锁的触发条件",
           "checked": true
         }
       ],
@@ -746,8 +813,8 @@
           "checked": true
         },
         {
-          "ref": "i3",
-          "claim": "行锁和间隙锁的用途",
+          "ref": "z0",
+          "claim": "临键锁与行锁的条件",
           "checked": true
         },
         {
@@ -787,8 +854,8 @@
           "checked": true
         },
         {
-          "ref": "j3",
-          "claim": "redo 与写路径",
+          "ref": "z0",
+          "claim": "宕机后的 redo 和 undo",
           "checked": true
         },
         {
@@ -980,18 +1047,8 @@
       "core": false,
       "jobs": [
         {
-          "ref": "j5",
-          "claim": "大表按键拆分的场景与选择",
-          "checked": true
-        },
-        {
-          "ref": "j6",
-          "claim": "分表策略与取舍",
-          "checked": true
-        },
-        {
-          "ref": "i2",
-          "claim": "数据拆分方法",
+          "ref": "part",
+          "claim": "原生分区表实现和用途",
           "checked": true
         }
       ],
@@ -1035,6 +1092,141 @@
         {
           "ref": "prep",
           "claim": "分开传值使值中的引号或分隔符不会改变语句结构",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "deadlock",
+      "area": "锁与并发控制",
+      "goal": "相反顺序更新的等待关系",
+      "condition": "两个 InnoDB 事务分别持有对方需要的互斥记录锁",
+      "level": "挑战",
+      "terms": [
+        "循环等待",
+        "deadlock"
+      ],
+      "core": false,
+      "jobs": [
+        {
+          "ref": "z4",
+          "claim": "数据库死锁判定和场景",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "m17",
+          "claim": "各事务持有对方所需的锁又互相等待，无法继续",
+          "checked": true
+        },
+        {
+          "ref": "m17",
+          "claim": "多个事务以一致顺序访问资源可降低此类死锁风险",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "area": "索引结构与访问",
+      "goal": "索引记录的物理位置",
+      "condition": "InnoDB 普通 B-tree 索引，默认页大小",
+      "level": "基础",
+      "terms": [
+        "叶子页",
+        "leaf page",
+        "B+树"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "z4",
+          "claim": "索引结构与 B+ 树",
+          "checked": true
+        },
+        {
+          "ref": "i2",
+          "claim": "索引树的结构",
+          "checked": true
+        },
+        {
+          "ref": "z7",
+          "claim": "索引数据结构",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "tree",
+          "claim": "索引记录存放在叶子页中",
+          "checked": true
+        },
+        {
+          "ref": "tree",
+          "claim": "索引页默认 16 KiB，实际大小取决于实例初始化配置",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "set",
+      "area": "SQL 与关联查询",
+      "goal": "合并结果中的重复行",
+      "condition": "两个查询结果列相容，单次集合运算",
+      "level": "基础",
+      "terms": [
+        "UNION DISTINCT",
+        "并集"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "n2",
+          "claim": "UNION 与 UNION ALL 的区别",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "union",
+          "claim": "UNION 默认抑制重复行",
+          "checked": true
+        },
+        {
+          "ref": "union",
+          "claim": "UNION ALL 保留重复行",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "fk",
+      "area": "表设计与类型",
+      "goal": "父表删除的约束行为",
+      "condition": "InnoDB，外键检查开启且已有子表引用",
+      "level": "挑战",
+      "terms": [
+        "参照完整性",
+        "外键"
+      ],
+      "core": false,
+      "jobs": [
+        {
+          "ref": "n0",
+          "claim": "数据库运维春招一面第十五项追问外键",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "m20",
+          "claim": "RESTRICT 拒绝删除仍被引用的父行",
+          "checked": true
+        },
+        {
+          "ref": "m20",
+          "claim": "InnoDB 的 NO ACTION 等同 RESTRICT，立即检查",
           "checked": true
         }
       ]
