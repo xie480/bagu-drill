@@ -1,0 +1,11 @@
+.codex/
+__pycache__/
+*.pyc
+*.db*
+*.sqlite*
+*.bak
+*.log
+.env*
+.venv/
+.ruff_cache/
+doc/实施*.md
