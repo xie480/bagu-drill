@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/bagu-drill-icon.png" alt="八股陪练图标" width="144">
+  <img src="assets/bagu-drill-icon-transparent.png" alt="八股陪练图标" width="144">
 </p>
 
 <h1 align="center">八股陪练</h1>
