@@ -1,12 +1,20 @@
 """以完整版本快照保存核验材料，按岗位和技术范围计算资格。"""
 
 from datetime import date
+from functools import cache
+import json
+from pathlib import Path
+import re
+import unicodedata
 from urllib.parse import urlsplit
 from storage import digest, fields, now, require
 
 SCENES = {"校招": "基础原理、项目判断与广度", "社招": "机制取舍、问题定位与实践"}
 TECH = {"官方", "规范", "源码"}
 LEVELS = ("基础", "机制", "挑战")
+RESOURCES = Path(__file__).resolve().parents[1] / "resources"
+INTERVIEW_LABEL = ("company", "department", "position", "round")
+MAX_QUESTION_LINKS = 3
 
 
 def scope(stack, version):
@@ -46,6 +54,26 @@ def source_ok(source, version):
     return source.get("checked") is True
 
 
+def normalize(text):
+    """统一题干 text 的大小写、全角符号与空白，返回用于去重的文本。"""
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
+
+
+def question(text, p):
+    """按考点 p 检查题干 text，多问或直接泄露判据时抛出 Invalid。"""
+    require(
+        isinstance(text, str)
+        and normalize(text)
+        and len(re.findall("[?？]", text)) <= 1
+        and not re.search(r"_{2,}|[AB][.、]|单选题|判断题|填空题", text),
+        "请拟一道自然语言问题",
+    )
+    require(
+        not any(normalize(r["claim"]) in normalize(text) for r in p["rubric"]),
+        "题干包含判分结论",
+    )
+
+
 def prepare(batch, p):
     """解析逐点引用，保留待核验缺口并计算技术和岗位证据。"""
     fields(p, "id", "area", "goal", "condition")
@@ -73,6 +101,14 @@ def prepare(batch, p):
                 (src["type"] == "面经") == (group == "jobs"), "岗位与技术依据不可互换"
             )
             if group == "jobs":
+                if "interview" in item:
+                    entry = item["interview"]
+                    fields(entry, "question", "locator")
+                    question(entry["question"], p)
+                    for key in INTERVIEW_LABEL:
+                        if key in entry:
+                            fields(entry, key)
+                    require(type(entry.get("checked")) is bool, "请逐题标记核验状态")
                 # 转载与原文共用身份，只有可核对的原文能单独放行。
                 if checked and src["url"] == src["origin"]:
                     jobs.append(name)
@@ -134,6 +170,58 @@ def matches(p, config=None):
         ):
             result.add(src["origin"])
     return result
+
+
+@cache
+def original_pack_jobs():
+    """按升级前的完整考点指纹索引随包面经，供旧库只读匹配，不覆盖本地资料。"""
+    result = {}
+    for path in RESOURCES.glob("*.json"):
+        batch = json.loads(path.read_text(encoding="utf8"))
+        for raw in batch["points"]:
+            if not any("interview" in job for job in raw["jobs"]):
+                continue
+            point = prepare(batch, raw)
+            # 仅扣除新版新增的题目字段，其他依据、版本和适用条件必须完全一致。
+            old_jobs = [
+                {k: v for k, v in job.items() if k != "interview"}
+                for job in point["jobs"]
+            ]
+            result[digest(dict(point, jobs=old_jobs))] = point["jobs"]
+    return result
+
+
+def interviews(p, config):
+    """按考点 p 和场次 config 返回已核实题干到原文链接的映射，按原帖去重。"""
+    jobs = p["jobs"]
+    if not p.get("previous") and not any("interview" in job for job in jobs):
+        jobs = original_pack_jobs().get(p.get("hash"), jobs)
+    grouped = {}
+    for job in jobs:
+        entry = job.get("interview")
+        if not entry or not entry["checked"] or job.get("checked") is not True:
+            continue
+        ref = job["ref"]
+        src = p["refs"][ref]
+        if ref not in p["eligible"]:
+            continue
+        if src["role"] != config["role"] or src["scene"] != config["scene"]:
+            continue
+        links = grouped.setdefault(entry["question"], {})
+        origin = urlsplit(src["origin"])._replace(fragment="").geturl()
+        label = " · ".join(entry[k] for k in INTERVIEW_LABEL if k in entry)
+        links.setdefault(
+            origin,
+            dict(
+                url=src["origin"],
+                label=label or src["locator"],
+                locator=entry["locator"],
+            ),
+        )
+    return {
+        text: list(links.values())[:MAX_QUESTION_LINKS]
+        for text, links in grouped.items()
+    }
 
 
 def ready(p, config=None):

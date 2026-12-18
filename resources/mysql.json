@@ -377,6 +377,14 @@
         {
           "ref": "z0",
           "claim": "写入路径中的 buffer pool",
+          "interview": {
+            "question": "InnoDB 的 Buffer Pool 有什么作用？",
+            "locator": "MySQL 第 13 题，Buffer Pool 部分",
+            "company": "美团",
+            "position": "后端开发实习",
+            "round": "一面",
+            "checked": true
+          },
           "checked": true
         }
       ],
@@ -408,6 +416,13 @@
         {
           "ref": "i2",
           "claim": "字符类型区别及长度",
+          "interview": {
+            "question": "MySQL 中 CHAR 和 VARCHAR 的存储方式有什么区别？",
+            "locator": "抖音二面，字符类型对比",
+            "company": "抖音",
+            "round": "二面",
+            "checked": true
+          },
           "checked": true
         }
       ],
@@ -476,6 +491,13 @@
         {
           "ref": "i1",
           "claim": "辅助索引查询过程",
+          "interview": {
+            "question": "在 InnoDB 中，用辅助索引查询完整行时，缺少的列是怎样找到的？",
+            "locator": "美团现场二面，辅助索引查询过程",
+            "company": "美团",
+            "round": "二面",
+            "checked": true
+          },
           "checked": true
         },
         {
@@ -486,6 +508,13 @@
         {
           "ref": "i2",
           "claim": "非聚簇索引和回表",
+          "interview": {
+            "question": "InnoDB 的非聚簇索引查询是怎样回表的？",
+            "locator": "抖音二面，聚簇索引、非聚簇索引与回表",
+            "company": "抖音",
+            "round": "二面",
+            "checked": true
+          },
           "checked": true
         }
       ],
@@ -934,16 +963,39 @@
         {
           "ref": "i1",
           "claim": "主从复制实现",
+          "interview": {
+            "question": "MySQL 主从复制的基本原理是什么？",
+            "locator": "腾讯 CSIG 第二轮，MySQL 主从复制原理",
+            "company": "腾讯",
+            "department": "CSIG",
+            "round": "二面",
+            "checked": true
+          },
           "checked": true
         },
         {
           "ref": "n2",
           "claim": "复制和读写分离",
+          "interview": {
+            "question": "MySQL 主从复制的基本原理是什么？",
+            "locator": "百度智能云数据库部门二面第 4 题，主从复制部分",
+            "company": "百度智能云",
+            "department": "数据库部门",
+            "round": "二面",
+            "checked": true
+          },
           "checked": true
         },
         {
           "ref": "i2",
           "claim": "主从及 binlog",
+          "interview": {
+            "question": "MySQL 主从复制的基本原理是什么？",
+            "locator": "海量数据二面，MySQL 主从复制与 binlog",
+            "company": "海量数据",
+            "round": "二面",
+            "checked": true
+          },
           "checked": true
         },
         {
@@ -981,6 +1033,13 @@
         {
           "ref": "i2",
           "claim": "主从同步的 binlog 模式",
+          "interview": {
+            "question": "MySQL 主从同步中的 binlog 有哪些记录格式？",
+            "locator": "京东一面，主从同步与 binlog 模式",
+            "company": "京东",
+            "round": "一面",
+            "checked": true
+          },
           "checked": true
         }
       ],
@@ -1080,6 +1139,15 @@
         {
           "ref": "j0",
           "claim": "SQL 注入与预编译原理",
+          "interview": {
+            "question": "使用 MySQL 预处理语句绑定参数，为什么能防止通过参数值注入 SQL？",
+            "locator": "第 3 题，SQL 注入和预编译原理",
+            "company": "字节跳动",
+            "department": "番茄小说",
+            "position": "后端实习",
+            "round": "一面",
+            "checked": true
+          },
           "checked": true
         }
       ],
@@ -1184,6 +1252,14 @@
         {
           "ref": "n2",
           "claim": "UNION 与 UNION ALL 的区别",
+          "interview": {
+            "question": "MySQL 中 UNION 和 UNION ALL 有什么区别？",
+            "locator": "百度智能云数据库部门三面第 13 题",
+            "company": "百度智能云",
+            "department": "数据库部门",
+            "round": "三面",
+            "checked": true
+          },
           "checked": true
         }
       ],

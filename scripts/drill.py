@@ -3,7 +3,6 @@
 import json
 import sqlite3
 import sys
-from pathlib import Path
 
 import calibration as cal
 import catalog as c
@@ -12,7 +11,7 @@ import progress
 import session as x
 import storage as s
 
-RESOURCES = Path(__file__).resolve().parents[1] / "resources"
+RESOURCES = c.RESOURCES
 
 
 def seed(store, q):

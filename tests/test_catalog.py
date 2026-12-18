@@ -15,6 +15,61 @@ def load(name="mysql"):
 class CatalogTests(Isolated):
     """覆盖资料身份、缺口和确认生命周期。"""
 
+    def test_interview_evidence(self):
+        """只引用本场原帖中逐题核实的问法，按题目区分同一面经中的不同轮次。"""
+        batch = load()
+        raw = next(p for p in batch["points"] if p["id"] == "replicate")
+        config = dict(role="后端", scene="校招")
+        point = c.prepare(batch, raw)
+        text = raw["jobs"][0]["interview"]["question"]
+        links = c.interviews(point, config)[text]
+        self.assertEqual(
+            [link["label"] for link in links],
+            ["腾讯 · CSIG · 二面", "百度智能云 · 数据库部门 · 二面"],
+        )
+        social = c.interviews(point, dict(config, scene="社招"))
+        self.assertEqual([link["label"] for link in social[text]], ["海量数据 · 二面"])
+        self.assertFalse(c.interviews(point, dict(config, role="前端")))
+        raw["jobs"][0]["interview"]["checked"] = False
+        batch["sources"]["n2"]["origin"] = "https://example.org/first"
+        self.assertFalse(c.interviews(c.prepare(batch, raw), config))
+        raw["jobs"][0]["interview"]["locator"] = ""
+        with self.assertRaises(s.Invalid):
+            c.prepare(batch, raw)
+
+    def test_link_limit(self):
+        """同一帖子不同锚点只算一次，最多展示三条独立链接，缺失字段不推断。"""
+        batch = load()
+        raw = next(p for p in batch["points"] if p["id"] == "set")
+        job = raw["jobs"][0]
+        del job["interview"]["round"]
+        for i, path in enumerate(("a#one", "a#two", "b", "c")):
+            url = "https://example.org/" + path
+            ref = f"copy{i}"
+            batch["sources"][ref] = dict(batch["sources"]["n2"], url=url, origin=url)
+            raw["jobs"].append(dict(job, ref=ref))
+        point = c.prepare(batch, raw)
+        links = c.interviews(point, dict(role="后端", scene="校招"))[
+            job["interview"]["question"]
+        ]
+        self.assertEqual(len(links), 3)
+        self.assertEqual(links[0]["label"], "百度智能云 · 数据库部门")
+        self.assertEqual(links[-1]["url"], "https://example.org/b")
+
+    def test_original_pack(self):
+        """升级前相同指纹可只读获取出处，不给本地改过的资料套用随包题目。"""
+        batch = load()
+        raw = next(p for p in batch["points"] if p["id"] == "set")
+        del raw["jobs"][0]["interview"]
+        point = c.prepare(batch, raw)
+        config = dict(role="后端", scene="校招")
+        old = dict(point, hash=s.digest(point))
+        self.assertTrue(c.interviews(old, config))
+        self.assertNotIn("interview", old["jobs"][0])
+        changed = dict(point, condition="不同的技术场景")
+        self.assertFalse(c.interviews(dict(changed, hash=s.digest(changed)), config))
+        self.assertFalse(c.interviews(dict(old, previous="已撤下题目"), config))
+
     def test_two_stacks(self):
         """同一入口接入两栈，重复入库不改变已确认范围。"""
         with s.connect() as db:

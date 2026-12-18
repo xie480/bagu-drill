@@ -1,9 +1,8 @@
 """开场、选题和单场状态机。所有外部写操作受修订号保护。"""
 
 from collections import Counter
-import re
-import unicodedata
 import catalog as cat
+from catalog import normalize, question
 import grading as g
 from progress import project, summary, events, KNOWN, WEAK, resolve
 from storage import digest, fields, now, require, uid, revision
@@ -265,26 +264,6 @@ def candidate(store, q):
     turn = last(store, session)
     require(not turn or turn["grades"] or turn.get("skipped"), "请先处理当前题")
     return choose(store, session, q)
-
-
-def normalize(text):
-    """统一大小写、全角符号与空白以识别原题。"""
-    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
-
-
-def question(text, p):
-    """检查单问题形式并拦截直接泄漏的判据。"""
-    require(
-        isinstance(text, str)
-        and normalize(text)
-        and len(re.findall("[?？]", text)) <= 1
-        and not re.search(r"_{2,}|[AB][.、]|单选题|判断题|填空题", text),
-        "请拟一道自然语言问题",
-    )
-    require(
-        not any(normalize(r["claim"]) in normalize(text) for r in p["rubric"]),
-        "题干包含判分结论",
-    )
 
 
 def ask(store, q):
