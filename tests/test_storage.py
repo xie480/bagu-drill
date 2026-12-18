@@ -1,5 +1,8 @@
 """使用隔离的操作系统目录和真实进程验证存储边界。"""
 
+import errno
+import io
+import json
 import os
 import sqlite3
 import sys
@@ -12,6 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import storage as s  # noqa: E402
+import drill as cli  # noqa: E402
 
 
 def change(store, q):
@@ -98,6 +102,52 @@ class StorageTests(Isolated):
         s.location().rename(s.location().with_suffix(".bak"))
         with self.assertRaises(s.Invalid), s.connect(True):
             self.fail()
+
+    def test_access_denied_stage(self):
+        """拒绝打开目录锁时指出权限阶段，不误报为数据库损坏。"""
+        with patch.object(
+            Path, "open", side_effect=PermissionError(errno.EACCES, "denied")
+        ):
+            with self.assertRaises(s.StorageFailure) as caught:
+                with s.guard(s.location(), 0):
+                    self.fail()
+        self.assertEqual(caught.exception.stage, "打开并发锁 access.lock")
+        self.assertEqual(caught.exception.category, s.STORAGE_PERMISSION)
+        message = cli.storage_error(caught.exception)
+        self.assertIn("打开并发锁 access.lock", message)
+        self.assertNotIn("数据库损坏", message)
+
+    def test_sqlite_cantopen_is_not_corruption(self):
+        """缺失或无权打开的 SQLite 文件单独归类，不推断文件损坏。"""
+        target = Path(self.root) / "missing.sqlite3"
+        uri = target.as_uri() + "?mode=rw"
+        with self.assertRaises(s.StorageFailure) as caught:
+            s.open_sqlite(uri, 0, "打开 SQLite 用户库")
+        self.assertEqual(caught.exception.category, s.STORAGE_OPEN)
+        self.assertEqual(caught.exception.code, "SQLITE_CANTOPEN")
+        message = cli.storage_error(caught.exception)
+        self.assertIn("当前会话权限", message)
+        self.assertIn("不要将此错误当作数据库损坏", message)
+
+    def test_cli_reports_access_stage(self):
+        """CLI 将底层权限拒绝的阶段保留在安全错误提示中。"""
+        failure = s.StorageFailure(
+            "打开并发锁 access.lock", s.STORAGE_PERMISSION, errno.EACCES
+        )
+        input_stream = io.TextIOWrapper(io.BytesIO(b'{"action":"panel"}'))
+        output_bytes = io.BytesIO()
+        output_stream = io.TextIOWrapper(output_bytes, encoding="utf-8")
+        with (
+            patch.object(sys, "stdin", input_stream),
+            patch.object(sys, "stdout", output_stream),
+            patch.object(cli, "execute", side_effect=failure),
+        ):
+            result = cli.main()
+            output_stream.flush()
+        body = json.loads(output_bytes.getvalue().decode("utf-8"))
+        self.assertEqual(result, 1)
+        self.assertIn("阶段：打开并发锁 access.lock", body["error"])
+        self.assertNotIn("数据库损坏", body["error"])
 
     def test_upgrade(self):
         """旧库迁移失败回滚，正常升级保留业务数据与副本。"""

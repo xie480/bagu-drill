@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sqlite3
+import stat
 import time
 import uuid
 from contextlib import closing, contextmanager
@@ -13,6 +14,8 @@ from pathlib import Path
 
 WAIT_SECONDS = 3
 APP_ID = 0x42414755
+STORAGE_PERMISSION = "permission"
+STORAGE_OPEN = "open"
 MIGRATIONS = (
     (
         "CREATE TABLE records(kind TEXT, id TEXT, body TEXT NOT NULL CHECK(json_valid(body)), PRIMARY KEY(kind,id)) WITHOUT ROWID",
@@ -24,6 +27,17 @@ MIGRATIONS = (
 
 class Invalid(ValueError):
     """可安全展示的业务错误，不包含作答或系统路径。"""
+
+
+class StorageFailure(RuntimeError):
+    """保留用户库失败阶段和类别，供 CLI 与业务错误、数据损坏区分。"""
+
+    def __init__(self, stage, category, code):
+        """保存安全可展示的失败阶段、类别和操作系统或 SQLite 错误码。"""
+        self.stage = stage
+        self.category = category
+        self.code = code
+        super().__init__(f"{stage}: {code}")
 
 
 def require(ok, message):
@@ -68,10 +82,28 @@ def location():
     return root / "bagu-drill" / "drill.sqlite3"
 
 
+def open_sqlite(uri, wait, stage):
+    """在指定操作阶段打开 SQLite，并将无法访问与库内容错误区分。"""
+    try:
+        return sqlite3.connect(uri, uri=True, timeout=wait)
+    except PermissionError as exc:
+        raise StorageFailure(stage, STORAGE_PERMISSION, exc.errno) from exc
+    except sqlite3.OperationalError as exc:
+        if getattr(exc, "sqlite_errorname", None) == "SQLITE_CANTOPEN":
+            raise StorageFailure(stage, STORAGE_OPEN, exc.sqlite_errorname) from exc
+        raise
+
+
 @contextmanager
 def guard(path, wait):
     """限时占用同目录维护锁，使恢复切换与普通访问互斥。"""
-    with (path.parent / "access.lock").open("a+b") as lock:
+    try:
+        lock_file = (path.parent / "access.lock").open("a+b")
+    except PermissionError as exc:
+        raise StorageFailure(
+            "打开并发锁 access.lock", STORAGE_PERMISSION, exc.errno
+        ) from exc
+    with lock_file as lock:
         end = time.monotonic() + wait
         lock.seek(0)
         while True:
@@ -147,7 +179,9 @@ def backup(db, path):
     name = uid() + ".bak"
     dest = path.with_name(name)
     check_links(db)
-    with closing(sqlite3.connect(dest)) as copy:
+    with closing(
+        open_sqlite(dest.as_uri() + "?mode=rwc", WAIT_SECONDS, "创建备份")
+    ) as copy:
         db.backup(copy)
         inspect(copy)
     return name
@@ -166,7 +200,9 @@ def restore(name, confirm=False):
     with guard(path, WAIT_SECONDS):
         source = path.with_name(name)
         require(not source.is_symlink(), "不接受链接备份")
-        with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db:
+        with closing(
+            open_sqlite(source.as_uri() + "?mode=ro", WAIT_SECONDS, "读取恢复备份")
+        ) as db:
             report = {
                 "schema": inspect(db),
                 "revision": revision(db),
@@ -177,7 +213,9 @@ def restore(name, confirm=False):
             if confirm is not True:
                 return report
             temp = path.with_name(uid() + ".new")
-            with closing(sqlite3.connect(temp)) as copy:
+            with closing(
+                open_sqlite(temp.as_uri() + "?mode=rwc", WAIT_SECONDS, "创建恢复临时库")
+            ) as copy:
                 db.backup(copy)
                 inspect(copy)
         archive = path.parent / uid()
@@ -213,10 +251,32 @@ def connect(init=False, wait=WAIT_SECONDS):
     """仅显式初始化可创建用户库，提供短事务连接，异常自动回滚。"""
     path = location()
     if init:
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    require(path.parent.is_dir(), "用户目录不存在，请确认首次使用或恢复备份")
+        try:
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        except PermissionError as exc:
+            raise StorageFailure(
+                "创建用户数据目录", STORAGE_PERMISSION, exc.errno
+            ) from exc
+    try:
+        parent_stat = path.parent.stat()
+    except PermissionError as exc:
+        raise StorageFailure("检查用户数据目录", STORAGE_PERMISSION, exc.errno) from exc
+    except FileNotFoundError:
+        raise Invalid("用户目录不存在，请确认首次使用或恢复备份") from None
+    require(
+        stat.S_ISDIR(parent_stat.st_mode),
+        "用户目录不存在，请确认首次使用或恢复备份",
+    )
     with guard(path, wait):
-        fresh = not path.exists()
+        try:
+            path.stat()
+            fresh = False
+        except FileNotFoundError:
+            fresh = True
+        except PermissionError as exc:
+            raise StorageFailure(
+                "检查 SQLite 用户库", STORAGE_PERMISSION, exc.errno
+            ) from exc
         require(
             not fresh
             or (
@@ -225,10 +285,10 @@ def connect(init=False, wait=WAIT_SECONDS):
             "数据库缺失，请核查或恢复，首次使用请 init",
         )
         with closing(
-            sqlite3.connect(
+            open_sqlite(
                 path.as_uri() + ("?mode=rwc" if fresh else "?mode=rw"),
-                uri=True,
-                timeout=wait,
+                wait,
+                "打开 SQLite 用户库",
             )
         ) as db:
             db.execute("PRAGMA foreign_keys=ON")

@@ -207,16 +207,22 @@ class SessionTests(Flow):
             feedback = self.call(x.grade, **ref, grade=judgement())
             self.assertEqual("reference" in feedback, reply == g.FULL)
             self.assertEqual("score" in feedback, reply != g.QUIET)
+            material = self.read(x.evidence, **ref)["material"]
+            expected_marks = [
+                dict(criterion=item["claim"], **mark)
+                for item, mark in zip(
+                    material["rubric"], judgement()["parts"][0]["marks"]
+                )
+            ]
             if reply == g.QUIET:
                 self.assertEqual(feedback, {})
             else:
                 self.assertEqual(feedback["analysis"], judgement()["reason"])
                 self.assertEqual(
                     feedback["details"],
-                    [{"slot": 0, "marks": judgement()["parts"][0]["marks"]}],
+                    [{"slot": 0, "marks": expected_marks}],
                 )
                 if reply == g.FULL:
-                    material = self.read(x.evidence, **ref)["material"]
                     self.assertEqual(
                         feedback["reference"].splitlines(),
                         [item["claim"] for item in material["rubric"]],
@@ -247,17 +253,35 @@ class SessionTests(Flow):
         correction["marks"][1] = dict(hit=False, reason="未重复主答中的时间")
         grade.update(parts=[original, correction], reason="追答修正后两个要点都已覆盖")
         result = self.call(x.grade, **ref, grade=grade)
+        criteria = [
+            item["claim"] for item in self.read(x.evidence, **ref)["material"]["rubric"]
+        ]
         self.assertEqual(result["score"], 5)
         self.assertEqual(result["analysis"], grade["reason"])
         self.assertEqual(
             result["details"],
             [
-                dict(slot=0, marks=original["marks"]),
+                dict(
+                    slot=0,
+                    marks=[
+                        dict(criterion=criteria[index], **mark)
+                        for index, mark in enumerate(original["marks"])
+                    ],
+                ),
                 dict(
                     slot=1,
                     marks=[
-                        dict(hit=True, quote="索引记录", reason="已澄清粒度"),
-                        dict(hit=False, reason="未重复主答中的时间"),
+                        dict(
+                            criterion=criteria[0],
+                            hit=True,
+                            quote="索引记录",
+                            reason="已澄清粒度",
+                        ),
+                        dict(
+                            criterion=criteria[1],
+                            hit=False,
+                            reason="未重复主答中的时间",
+                        ),
                     ],
                 ),
             ],

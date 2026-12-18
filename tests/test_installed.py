@@ -137,10 +137,17 @@ class Installed(unittest.TestCase):
             if reply == g.QUIET:
                 self.assertEqual(result, {})
             else:
+                material = self.cli("evidence", **ref)["material"]
                 self.assertEqual(
                     result["details"],
                     [
-                        dict(slot=i, marks=part["marks"])
+                        dict(
+                            slot=i,
+                            marks=[
+                                dict(criterion=item["claim"], **mark)
+                                for item, mark in zip(material["rubric"], part["marks"])
+                            ],
+                        )
                         for i, part in enumerate(grade["parts"])
                     ],
                 )
