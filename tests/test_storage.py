@@ -103,6 +103,42 @@ class StorageTests(Isolated):
         with self.assertRaises(s.Invalid), s.connect(True):
             self.fail()
 
+    def test_configured_directory(self):
+        """自定义目录统一承载数据库、锁、备份和恢复。"""
+        target = Path(self.root) / "custom"
+        target.mkdir()
+        with patch.dict(os.environ, BAGU_DRILL_DATA_DIR=str(target)):
+            self.assertEqual(s.location(), target / "drill.sqlite3")
+            with s.connect(True) as db:
+                s.Store(db).put("test", "migration", "kept")
+            with s.connect() as db:
+                name = s.backup(db, s.location())
+            self.assertTrue((target / "access.lock").exists())
+            self.assertTrue((target / name).exists())
+            with s.connect() as db:
+                s.Store(db).put("test", "migration", "changed")
+            s.restore(name, True)
+            with s.connect() as db:
+                self.assertEqual(s.Store(db).get("test", "migration"), "kept")
+                self.assertEqual(s.inspect(db), len(s.MIGRATIONS))
+
+    def test_invalid_configured_directory_does_not_fallback(self):
+        """相对自定义路径直接报错，不能回到默认目录。"""
+        with (
+            patch.dict(os.environ, BAGU_DRILL_DATA_DIR="relative"),
+            self.assertRaisesRegex(s.Invalid, "BAGU_DRILL_DATA_DIR"),
+        ):
+            s.location()
+
+    def test_missing_configured_directory_does_not_initialize(self):
+        """目标目录不存在时，即使 init 也不会创建或切回默认库。"""
+        target = Path(self.root) / "missing"
+        with patch.dict(os.environ, BAGU_DRILL_DATA_DIR=str(target)):
+            with self.assertRaises(s.Invalid), s.connect(True):
+                self.fail()
+        self.assertFalse(target.exists())
+        self.assertTrue((Path(self.root) / "bagu-drill" / "drill.sqlite3").exists())
+
     def test_access_denied_stage(self):
         """拒绝打开目录锁时指出权限阶段，不误报为数据库损坏。"""
         with patch.object(

@@ -35,6 +35,18 @@
 
 ## 快速开始
 
+### 首次使用前：授权练习库目录
+
+默认情况下，练习库位于 `%LOCALAPPDATA%\bagu-drill\drill.sqlite3`。如需放到其他位置，可在 PowerShell 设置 Windows 用户级环境变量：
+
+```powershell
+[Environment]::SetEnvironmentVariable('BAGU_DRILL_DATA_DIR', 'D:\BaguDrillData', 'User')
+```
+
+设置后，**完全退出 Codex/Work 并重新启动**，再初始化或使用 Skill。变量只指定存储位置，不会授予 Work 文件访问权限；目标目录仍须能被当前 Work 本地任务访问。若当前会话无权访问该目录，Skill 会明确报错并保留原库，不会切回默认目录或创建空库。未设置变量的旧安装继续使用 `%LOCALAPPDATA%\bagu-drill`。
+
+已有练习记录的用户应先按下面步骤迁移旧库，再开始使用新目录。迁移期间请关闭所有访问练习库的 Codex/Work 窗口。
+
 以下步骤适用于 **Windows · PowerShell 7 · Python 3.11+**。Codex 需要能运行本地 Python。运行时只用标准库，无需 `pip install` 或单独启动数据库。
 
 ### 1. 安装 Skill
@@ -223,6 +235,52 @@ Skill 通过 <code>scripts/drill.py</code> 暴露结构化 CLI。Agent 从标准
 
 </details>
 
+<details>
+<summary><strong>如何安全迁移到自定义目录？</strong></summary>
+
+迁移会使用 SQLite 在线备份，不会直接复制正在使用的数据库。先完全退出其他 Codex/Work 窗口，在 PowerShell 7 中设置前文的 `$cli`，然后在同一终端执行：
+
+```powershell
+# 暂时清除当前终端变量，确保从旧的默认库创建备份
+Remove-Item Env:BAGU_DRILL_DATA_DIR -ErrorAction SilentlyContinue
+'{"action":"backup"}' | python -B $cli
+```
+
+记录响应 `data.name` 中的备份文件名。确认命令成功后，备份已经关闭，可以复制到目标目录：
+
+```powershell
+$oldDir = Join-Path $env:LOCALAPPDATA 'bagu-drill'
+$newDir = 'D:\BaguDrillData'
+New-Item -ItemType Directory -Path $newDir -Force | Out-Null
+if (Test-Path -LiteralPath (Join-Path $newDir 'drill.sqlite3')) { throw '目标目录已存在练习库；停止迁移并先核实目标库，不能继续恢复。' }
+Copy-Item -LiteralPath (Join-Path $oldDir '把这里替换成 data.name') -Destination $newDir
+```
+
+在 Windows 用户环境变量中设置目标位置，并完全退出、重启 Codex/Work：
+
+```powershell
+[Environment]::SetEnvironmentVariable('BAGU_DRILL_DATA_DIR', $newDir, 'User')
+```
+
+重启后，在新终端设置 `$cli`，先对新位置的备份执行预检。把文件名替换为实际 `data.name`：
+
+```powershell
+'{"action":"restore","name":"实际备份名.bak"}' | python -B $cli
+```
+
+目标目录必须没有 `drill.sqlite3`；若已存在，停止迁移，不要确认恢复或覆盖它。核对返回的 `schema` 和 `revision`。只有预检成功且与旧库备份结果一致，才确认恢复：
+
+```powershell
+'{"action":"restore","name":"实际备份名.bak","confirm":true}' | python -B $cli
+'{"action":"doctor"}' | python -B $cli
+'{"action":"sessions"}' | python -B $cli
+'{"action":"panel"}' | python -B $cli
+```
+
+恢复结果会报告目标库归档名。`doctor` 检查 schema 和 SQLite 完整性；再核对 revision、场次数量及 panel 内容与旧库相符。若目录无访问权限、已有不兼容目标库、迁移中断或验证不符，停止操作并保留旧库、备份及目标目录现状；不要执行 `init`、覆盖目标库或清理任何文件。确认新库可用前，旧库和备份都应保留，清理由用户自行决定。环境变量只配置路径，不能绕过 Codex/Work 的沙箱权限。
+
+</details>
+
 ## 更新指南
 
 安装器会复制一份 Skill 到 Codex 目录。**只更新源码不会改变已安装的版本。** 练习记录单独保存在本机用户目录，更新 Skill 时无需重建数据库。
@@ -253,7 +311,7 @@ Skill 通过 <code>scripts/drill.py</code> 暴露结构化 CLI。Agent 从标准
 <details>
 <summary><strong>练习记录存在哪里？换工作区会丢吗？</strong></summary>
 
-同一台电脑、同一个 Windows 用户的各个工作区共享 `%LOCALAPPDATA%\bagu-drill\drill.sqlite3`。如果历史突然消失，先核对用户、目录和访问权限，不要直接初始化新库。
+同一台电脑、同一个 Windows 用户的各个工作区共享同一个练习库。设置 `BAGU_DRILL_DATA_DIR` 时使用该目录下的 `drill.sqlite3`；未设置时沿用 `%LOCALAPPDATA%\bagu-drill\drill.sqlite3`。如果历史突然消失，先核对用户、目录和访问权限，不要直接初始化新库。
 
 如果恢复时提示访问被拒绝（例如错误码 13），这表示当前会话无法访问数据目录，不等同于数据库损坏。请通过 Codex 当前会话的权限设置授权该用户库目录后，重新读取原库；不要运行 `init`、改用空库或自动恢复备份。若提示“库正忙”，先等其他练习窗口完成，再重试。
 

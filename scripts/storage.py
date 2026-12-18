@@ -76,7 +76,12 @@ def digest(value):
 
 
 def location():
-    """解析 Windows 用户级绝对路径，缺少环境时拒绝回退。"""
+    """解析配置的用户库目录；未配置时沿用旧的 LOCALAPPDATA 位置。"""
+    configured = os.environ.get("BAGU_DRILL_DATA_DIR")
+    if configured is not None:
+        root = Path(configured)
+        require(root.is_absolute(), "BAGU_DRILL_DATA_DIR 必须是有效的绝对路径")
+        return root / "drill.sqlite3"
     root = Path(os.environ.get("LOCALAPPDATA", ""))
     require(root.is_absolute(), "请检查 LOCALAPPDATA 和当前用户权限")
     return root / "bagu-drill" / "drill.sqlite3"
