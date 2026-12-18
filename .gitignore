@@ -9,3 +9,7 @@ __pycache__/
 .venv/
 .ruff_cache/
 doc/实施*.md
+
+# Local Comfy CLI files accidentally created under the repository root.
+/~/.cache/comfy-cli/gallery/index.json
+/~/AppData/Local/comfy-cli/config.ini
