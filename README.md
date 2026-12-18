@@ -9,6 +9,7 @@
   <a href="#练习模式">练习模式</a> ·
   <a href="#资料范围">资料范围</a> ·
   <a href="#常用命令">CLI 命令</a> ·
+  <a href="#agent-可调用的-cli-指令">Agent CLI</a> ·
   <a href="#更新指南">更新指南</a> ·
   <a href="#常见问题">常见问题</a>
 </p>
@@ -132,19 +133,75 @@ Test-Path -LiteralPath $cli
 '{"action":"backup"}' | python -B $cli
 ```
 
+完整的 Agent 调用指令见下方「Agent 可调用的 CLI 指令」章节。
+
+
+## Agent 可调用的 CLI 指令
+
+Skill 通过 <code>scripts/drill.py</code> 暴露结构化 CLI。Agent 从标准输入发送一个 JSON 对象，按 <code>action</code> 调用操作。下表按资料、练习、画像和维护阶段列出全部指令、操作类型与用途。
+
+响应通常包含 <code>data</code>、<code>rev</code> 和 <code>next</code>。标记为**写入**的操作要同时传入最新的 <code>rev</code> 和 <code>request</code>，其中 <code>request</code> 使用上一次响应中的 <code>next</code>。请求超时后，原样重送同一请求可以安全读取已提交的结果。修订号过期时，先重新读取状态再继续。
+
+<pre><code class="language-powershell">'{"action":"panel"}' | python -B $cli</code></pre>
+
 <details>
-<summary><strong>查看全部 CLI 操作</strong></summary>
+<summary><strong>展开完整 CLI 指令清单</strong></summary>
 
-| 用途 | action |
-| --- | --- |
-| 用户库 | `init` · `doctor` · `backup` · `restore` |
-| 资料接入 | `seed` · `ingest` · `catalog` · `material` · `confirm` · `reorganize` |
-| 场次管理 | `panel` · `sessions` · `start` · `resume` · `end` · `recap` |
-| 提问与判分 | `candidate` · `ask` · `answer` · `follow` · `evidence` · `grade` |
-| 争议与复述 | `pending` · `dispute` · `review` · `repeat` |
-| 画像与维护 | `profile` · `plan` · `maintain` · `calibrate` · `audit` |
+### 用户库
 
-`init` 只建空库。导入、开场、作答等业务写入还需要最新的 `rev` 和唯一的 `request`。建议交给 Codex 调用。自行接入时请看[调用协议](references/protocol.md)、[资料核验](references/material.md)和[场后维护](references/maintenance.md)。
+| Action | 类型 | 功能 |
+| --- | --- | --- |
+| <code>init</code> | 初始化 | 首次使用时创建本机 SQLite 用户库。只建空库，不导入练习资料。 |
+| <code>doctor</code> | 查询 | 检查数据库格式与完整性，并列出安装包附带的资料包。 |
+| <code>backup</code> | 本机维护 | 创建一致性备份，返回备份文件名。 |
+| <code>restore</code> | 本机维护 | 先检查备份；传入 <code>confirm: true</code> 后才归档当前库并恢复。 |
+
+### 资料管理
+
+| Action | 类型 | 功能 |
+| --- | --- | --- |
+| <code>seed</code> | 写入 | 从安装包的 MySQL 或 Redis 公共资料包开始接入。 |
+| <code>ingest</code> | 写入 | 保存或增量更新技术栈、考查点、来源和逐点核验结果。 |
+| <code>catalog</code> | 查询 | 查看指定栈与版本的资料覆盖、核验状态，或查看单个考查点。 |
+| <code>material</code> | 查询 | 按资料快照标识读取原始判据和上一版资料。 |
+| <code>confirm</code> | 写入 | 将用户对补充资料的确认绑定到当前资料快照。 |
+| <code>reorganize</code> | 写入 | 合并重复考查点，或拆分考查范围并保留历史身份记录。 |
+
+### 场次与答题
+
+| Action | 类型 | 功能 |
+| --- | --- | --- |
+| <code>panel</code> | 查询 | 展示画像、建议、全部选项、岗位历史、未完成场次和场后待办。 |
+| <code>sessions</code> | 查询 | 按时间列出历史场次、状态、技术栈和题数。 |
+| <code>start</code> | 写入 | 确认配置并创建场次。 |
+| <code>resume</code> | 查询 | 恢复原题、追问、待判状态或已结束场次。 |
+| <code>candidate</code> | 查询 | 按练习模式、岗位依据、画像和去重条件选择下一考查点。 |
+| <code>ask</code> | 写入 | 固定题目和判分依据，保存并返回一道主问题。 |
+| <code>answer</code> | 写入 | 保存主答或追答原文，也可显式记录跳过主问。 |
+| <code>follow</code> | 写入 | 为当前题保存一次只核验一个要点的短追问。 |
+| <code>evidence</code> | 查询 | 在已有作答后读取原答、题目快照和判分材料。 |
+| <code>grade</code> | 写入 | 保存逐要点评分，更新可回放画像证据。 |
+| <code>end</code> | 写入 | 结束场次，立即停止出题并进入复盘。 |
+| <code>recap</code> | 查询 | 按原题序读取主问、追问、原答、判定、画像和待办。 |
+
+### 画像与复核
+
+| Action | 类型 | 功能 |
+| --- | --- | --- |
+| <code>profile</code> | 查询 | 查看画像、已测覆盖、强弱项和未解决错题，或下钻查看单个考查点及原题链接。 |
+| <code>pending</code> | 查询 | 列出等待复核的题次。 |
+| <code>dispute</code> | 写入 | 隔离有争议的判分，避免其影响画像。 |
+| <code>review</code> | 写入 | 追加复核结论或排除理由，并撤回依赖争议样本的生效规则。 |
+| <code>repeat</code> | 写入 | 另存讲解后的复述，不覆盖原答案，也不作为独立掌握证据。 |
+| <code>calibrate</code> | 写入 | 根据真实作答和评分理由发布可审计的证据映射与画像参数。 |
+| <code>audit</code> | 查询 | 查看当前规则版本、变更样本、前后参数或撤回记录。 |
+
+### 场后维护
+
+| Action | 类型 | 功能 |
+| --- | --- | --- |
+| <code>plan</code> | 查询 | 列出本场需复查的来源、关联考查点和校准样本。 |
+| <code>maintain</code> | 写入 | 保存断网待办，或提交版本核查结果并标记受影响考点。 |
 
 </details>
 
