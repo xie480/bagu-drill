@@ -170,6 +170,37 @@ def execute(q):
         return dict(result, next=s.uid())
 
 
+def storage_error(exc):
+    """把存储异常映射为明确阶段，避免将权限拒绝误报成数据库损坏。"""
+    if isinstance(exc, s.StorageFailure):
+        if exc.category == s.STORAGE_PERMISSION:
+            return (
+                f"当前会话无权访问本地用户库（阶段：{exc.stage}，错误码：{exc.code}）。"
+                "请通过 Codex 当前会话的权限设置授权用户库目录后重试；保留原库，不要执行 init 或切换到空库。"
+            )
+        return (
+            f"无法打开本地用户库（阶段：{exc.stage}，错误码：{exc.code}），"
+            "请核对用户库路径、文件是否存在及当前会话权限；保留原库，不要将此错误当作数据库损坏。"
+        )
+
+    code = getattr(exc, "sqlite_errorname", None) or getattr(exc, "errno", None)
+    if code in {"SQLITE_CORRUPT", "SQLITE_NOTADB"}:
+        return f"SQLite 报告数据库格式或完整性异常（{code}）。请保留原库并核对备份。"
+    if code in {"SQLITE_BUSY", "SQLITE_LOCKED"}:
+        return "用户库正被其他操作占用，当前请求未完成；等待操作结束后回读进度再重试。"
+    if code == "SQLITE_CANTOPEN":
+        return "SQLite 无法打开本地用户库，可能是目录或会话权限问题。请保留原库，不要初始化空库。"
+    if isinstance(exc, PermissionError):
+        return (
+            f"访问本地用户库文件被拒绝（阶段未能定位，错误码：{code}）。"
+            "请检查当前 Codex 会话对用户库目录的权限；保留原库，不要执行 init。"
+        )
+    return (
+        f"本地用户库操作失败（阶段未能定位，错误码：{code}）。"
+        "请保留原库并回读操作状态后再决定是否重试。"
+    )
+
+
 def main():
     """输出单个 JSON 结果，隐藏私密输入、文件路径和数据库错误详情。"""
     sys.stdin.reconfigure(encoding="utf-8-sig")
@@ -181,10 +212,10 @@ def main():
         error = str(exc)
     except (KeyError, ValueError, TypeError, OverflowError, AttributeError):
         error = "请求字段、数值或 JSON 格式有误，请按协议核对"
+    except s.StorageFailure as exc:
+        error = storage_error(exc)
     except (sqlite3.Error, OSError) as exc:
-        error = "请核查用户库权限、锁、磁盘或损坏情况，保留原件。错误码 " + str(
-            getattr(exc, "sqlite_errorname", None) or getattr(exc, "errno", None)
-        )
+        error = storage_error(exc)
     print(s.encode(dict(error=error)))
     return 1
 
