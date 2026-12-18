@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/bagu-drill-icon.png" alt="八股陪练图标" width="144">
+</p>
+
 <h1 align="center">八股陪练</h1>
 
 <p align="center">
@@ -14,7 +18,9 @@
   <a href="#常见问题">常见问题</a>
 </p>
 
-**`$bagu-drill`** 是面向国内研发岗校招、社招的 Codex Skill。告诉它你的岗位、职级和技术版本，它会按目标选题，听你用自己的话解释，再指出答对了什么、漏了什么。
+<p align="center">
+  <strong><code>$bagu-drill</code></strong> 是面向国内研发岗校招、社招的 Codex Skill。告诉它你的岗位、职级和技术版本，它会按目标选题，听你用自己的话解释，再指出答对了什么、漏了什么。
+</p>
 
 
 主问以「问题：」开头，技术前提直接写进题目。答全就进入反馈，需要澄清时最多收到一次「追问：」。你可以随时结束复盘，也可以关掉窗口，下次在同一台电脑的其他工作区接着答。
