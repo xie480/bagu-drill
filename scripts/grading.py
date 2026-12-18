@@ -6,9 +6,9 @@ FULL = "评分、分析与参考回答"
 QUIET = "直接下一题"
 BRIEF = "评分与分析"
 REPLIES = {
-    FULL: "结合原话分析得失，再以第一人称示范完整的面试回答",
+    FULL: "逐项解释命中、遗漏或错误，再示范自然完整的第一人称面试回答",
     QUIET: "只展示下一题，保留内部评分",
-    BRIEF: "结合原话分析得失和改进方法，不展示标准回答",
+    BRIEF: "逐项说明得分点、遗漏或错误和改进表达，不展示面试示范回答",
 }
 RIGHT = "正确"
 PART = "部分掌握"
@@ -84,10 +84,16 @@ def feedback(turn, reply):
     result = dict(score=g["score"], goal=turn["material"]["goal"], analysis=g["reason"])
     # 追答通常只涉及一个要点。保留两次作答的顺序，避免把未复述误判为遗漏。
     details = []
+    rubric = turn["material"]["rubric"]
     for slot, part in enumerate(g["parts"]):
         marks = []
-        for mark in part["marks"]:
-            item = dict(hit=mark["hit"], reason=mark["reason"])
+        for index, mark in enumerate(part["marks"]):
+            # 直接携带对应判据，避免反馈时把引文和相邻评分点错配。
+            item = dict(
+                criterion=rubric[index]["claim"],
+                hit=mark["hit"],
+                reason=mark["reason"],
+            )
             if mark.get("quote"):
                 item["quote"] = mark["quote"]
             marks.append(item)
