@@ -124,6 +124,17 @@ class Installed(unittest.TestCase):
             result = self.cli("grade", **ref, grade=grade)
             self.assertEqual("reference" in result, reply == g.FULL)
             self.assertEqual("score" in result, reply != g.QUIET)
+            if reply == g.QUIET:
+                self.assertEqual(result, {})
+            else:
+                self.assertEqual(
+                    result["details"],
+                    [
+                        dict(slot=i, marks=part["marks"])
+                        for i, part in enumerate(grade["parts"])
+                    ],
+                )
+                self.assertEqual(self.cli("resume", sid=sid)["feedback"], result)
             if mode == x.STEP:
                 self.assertIsNone(self.cli("candidate", sid=sid)["candidate"])
             self.cli("end", sid=sid)

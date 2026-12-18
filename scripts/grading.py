@@ -6,9 +6,9 @@ FULL = "评分、分析与参考回答"
 QUIET = "直接下一题"
 BRIEF = "评分与分析"
 REPLIES = {
-    FULL: "给分、解释得失并示范短答",
+    FULL: "结合原话分析得失，再以第一人称示范完整的面试回答",
     QUIET: "只展示下一题，保留内部评分",
-    BRIEF: "给分和得失，不展示标准回答",
+    BRIEF: "结合原话分析得失和改进方法，不展示标准回答",
 }
 RIGHT = "正确"
 PART = "部分掌握"
@@ -73,7 +73,7 @@ def validate(turn, grade):
 
 
 def feedback(turn, reply):
-    """按锁定模式裁剪即时回复，争议项隐藏确定结论。"""
+    """按题次 turn 和锁定模式 reply 返回即时反馈，争议项只返回状态与原因。"""
     if reply == QUIET:
         return {}
     g = turn["grades"][-1]
@@ -82,8 +82,18 @@ def feedback(turn, reply):
     if g.get("pending"):
         return {"待复核": g["reason"]}
     result = dict(score=g["score"], goal=turn["material"]["goal"], analysis=g["reason"])
+    # 追答通常只涉及一个要点。保留两次作答的顺序，避免把未复述误判为遗漏。
+    details = []
+    for slot, part in enumerate(g["parts"]):
+        marks = []
+        for mark in part["marks"]:
+            item = dict(hit=mark["hit"], reason=mark["reason"])
+            if mark.get("quote"):
+                item["quote"] = mark["quote"]
+            marks.append(item)
+        details.append(dict(slot=slot, marks=marks))
+    result["details"] = details
     if reply == FULL:
-        result["reference"] = (
-            "。".join(r["claim"] for r in turn["material"]["rubric"]) + "。"
-        )
+        # 保持字符串接口，逐行提供核对依据，由 Agent 结合原题组织面试回答。
+        result["reference"] = "\n".join(r["claim"] for r in turn["material"]["rubric"])
     return result

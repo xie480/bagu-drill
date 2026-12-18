@@ -138,6 +138,20 @@ class SessionTests(Flow):
             feedback = self.call(x.grade, **ref, grade=judgement())
             self.assertEqual("reference" in feedback, reply == g.FULL)
             self.assertEqual("score" in feedback, reply != g.QUIET)
+            if reply == g.QUIET:
+                self.assertEqual(feedback, {})
+            else:
+                self.assertEqual(feedback["analysis"], judgement()["reason"])
+                self.assertEqual(
+                    feedback["details"],
+                    [{"slot": 0, "marks": judgement()["parts"][0]["marks"]}],
+                )
+                if reply == g.FULL:
+                    material = self.read(x.evidence, **ref)["material"]
+                    self.assertEqual(
+                        feedback["reference"].splitlines(),
+                        [item["claim"] for item in material["rubric"]],
+                    )
             self.assertEqual(self.read(x.resume, sid=sid)["feedback"], feedback)
             with self.assertRaises(s.Invalid):
                 self.call(x.grade, **ref, grade=judgement())
@@ -145,6 +159,49 @@ class SessionTests(Flow):
                 self.ask(sid, "如何分析实际现象?")
             self.call(x.end, sid=sid)
             self.assertEqual(len(self.read(x.recap, sid=sid)["turns"][0]["grades"]), 1)
+
+    def test_feedback_after_clarification(self):
+        """主答中的误解与追答中的修正分别保留，恢复时不丢失或混合证据。"""
+        sid = self.begin()
+        ref = self.ask(sid)
+        self.call(x.answer, **ref, slot=0, text="范围是整页，直到提交")
+        self.call(x.follow, **ref, index=0, text="具体保护多大范围？")
+        self.call(x.answer, **ref, slot=1, text="我指的是索引记录")
+        grade = judgement()
+        original = judgement("直到提交", g.PART)["parts"][0]
+        original["marks"] = [
+            dict(hit=False, quote="整页", reason="粒度过大"),
+            dict(hit=True, quote="直到提交", reason="说清了释放时间"),
+        ]
+        correction = judgement("索引记录", g.PART)["parts"][0]
+        correction["marks"][0].update(reason="已澄清粒度", internal="不应展示")
+        correction["marks"][1] = dict(hit=False, reason="未重复主答中的时间")
+        grade.update(parts=[original, correction], reason="追答修正后两个要点都已覆盖")
+        result = self.call(x.grade, **ref, grade=grade)
+        self.assertEqual(result["score"], 5)
+        self.assertEqual(result["analysis"], grade["reason"])
+        self.assertEqual(
+            result["details"],
+            [
+                dict(slot=0, marks=original["marks"]),
+                dict(
+                    slot=1,
+                    marks=[
+                        dict(hit=True, quote="索引记录", reason="已澄清粒度"),
+                        dict(hit=False, reason="未重复主答中的时间"),
+                    ],
+                ),
+            ],
+        )
+        self.assertEqual(self.read(x.resume, sid=sid)["feedback"], result)
+
+    def test_unresolved_feedback(self):
+        """争议或排除后仅保留状态与原因，不能透露旧评分、分析或答案。"""
+        for flag, label in (("pending", "待复核"), ("excluded", "已排除")):
+            turn = dict(grades=[judgement(), {flag: True, "reason": "版本冲突"}])
+            for reply in g.REPLIES:
+                expected = {} if reply == g.QUIET else {label: "版本冲突"}
+                self.assertEqual(g.feedback(turn, reply), expected)
 
     def test_follow(self):
         """含结束字样的技术回答原样保留，追问额度跨连接有效。"""
