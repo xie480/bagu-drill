@@ -75,7 +75,8 @@ class Flow(Isolated):
             difference="更换场景",
             **options,
         )
-        self.assertEqual(set(r), {"tid", "condition", "question"})
+        self.assertEqual(set(r), {"tid", "condition", "question", "source"})
+        self.assertEqual(r["source"], {"type": x.SIMULATED})
         return dict(sid=sid, tid=r["tid"])
 
 
@@ -123,6 +124,74 @@ class SessionTests(Flow):
         self.assertNotEqual(picks[0]["support"], picks[1]["support"])
         self.assertEqual(picks[2]["level"], "基础")
         self.assertEqual(picks[3]["level"], "挑战")
+
+    def test_source_lifecycle(self):
+        """题目出处按场次冻结，改资料后复盘不漂移，追问也不携带主问出处。"""
+        sid = self.begin()
+        pick = self.read(x.candidate, sid=sid, retest="replicate")
+        text = pick["interview_questions"][0]
+        args = dict(
+            sid=sid, retest="replicate", pid="replicate", snapshot=pick["snapshot"]
+        )
+        with self.assertRaises(s.Invalid):
+            self.call(x.ask, **args, question="新场景？", source={"type": x.INTERVIEW})
+        asked = self.call(x.ask, **args, question=text)
+        ref = dict(sid=sid, tid=asked["tid"])
+        source = asked["source"]
+        self.assertEqual(source["type"], x.INTERVIEW)
+        self.assertEqual(len(source["links"]), 2)
+        self.assertEqual(source["links"][0]["url"], load()["sources"]["i1"]["origin"])
+        batch = load()
+        point = next(p for p in batch["points"] if p["id"] == "replicate")
+        point["jobs"][0]["interview"]["checked"] = False
+        self.call(c.ingest, batch=dict(batch, points=[point]))
+        self.assertEqual(self.read(x.resume, sid=sid)["source"], source)
+        self.call(x.answer, **ref, slot=0, text="日志")
+        follow = self.call(x.follow, **ref, text="能具体解释这个过程吗？", index=0)
+        self.assertNotIn("source", follow)
+        self.assertNotIn("source", self.read(x.resume, sid=sid))
+        self.assertEqual(self.read(x.evidence, **ref)["source"], source)
+        self.call(x.end, sid=sid)
+        self.assertEqual(self.read(x.recap, sid=sid)["turns"][0]["source"], source)
+
+    def test_variant_source(self):
+        """考点相关不等于原题相同，变式和旧版题目不会自动挂上面经链接。"""
+        sid = self.begin()
+        pick = self.read(x.candidate, sid=sid, retest="set")
+        text = pick["interview_questions"][0]
+        variant = text.replace("UNION ALL", "UNION DISTINCT")
+        self.assertNotEqual(text, variant)
+        self.ask(sid, variant, retest="set")
+        self.assertEqual(self.read(x.resume, sid=sid)["source"], dict(type=x.SIMULATED))
+        self.assertEqual(x.main_source(dict(question=text)), dict(type=x.SIMULATED))
+
+    def test_source_preferences(self):
+        """三种常规模式优先可用原题，错题复验不推荐照搬旧题。"""
+        for mode in (x.FAST, x.STEP, x.HARD):
+            sid = self.begin(mode=mode)
+            pick = self.read(x.candidate, sid=sid)
+            self.assertTrue(pick["interview_questions"])
+            self.call(x.end, sid=sid)
+        sid = self.begin()
+        pick = self.read(x.candidate, sid=sid)
+        pid = pick["candidate"]
+        asked = self.call(
+            x.ask,
+            sid=sid,
+            pid=pid,
+            snapshot=pick["snapshot"],
+            question=pick["interview_questions"][0],
+        )
+        ref = dict(sid=sid, tid=asked["tid"])
+        self.call(x.answer, **ref, slot=0, text="没想起来")
+        self.call(x.grade, **ref, grade=judgement("没想起来", g.WRONG))
+        self.call(x.end, sid=sid)
+        for mode in (x.STEP, x.RETRY):
+            sid = self.begin(mode=mode)
+            self.assertFalse(
+                self.read(x.candidate, sid=sid, retest=pid)["interview_questions"]
+            )
+            self.call(x.end, sid=sid)
 
     def test_feedback(self):
         """反馈模式不改变内部判分，判分后重复提交会失败。"""

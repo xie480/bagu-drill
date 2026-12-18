@@ -12,16 +12,18 @@ STEP = "从浅至深"
 HARD = "魔鬼教官"
 RETRY = "弱项拷打 & 错题回顾"
 MODES = {
-    FAST: "优先核心和独立面经支持，简短讲解",
-    STEP: "根据上次表现从基础向机制、场景推进",
-    HARD: "只练边界、条件变化与复杂判断",
-    RETRY: "只用历史弱项或待复验错题，优先变式",
+    FAST: "优先有明确面经出处的核心题，简短讲解",
+    STEP: "按表现调整难度，同等难度优先面经题，模拟题补缺",
+    HARD: "只练挑战题，优先真实面经，结合模拟场景",
+    RETRY: "只用历史弱项或待复验错题，优先 AI 模拟变式",
 }
 CONTEXT = ("stack", "version", "scene", "role", "job", "rank")
 OPTIONS = (*CONTEXT, "mode", "reply")
 MAX_FOLLOW = 100
 ACTIVE = "练习中"
 CLOSED = "已结束"
+INTERVIEW = "真实面经"
+SIMULATED = "AI 模拟"
 
 
 def active(store):
@@ -168,6 +170,7 @@ def choose(store, session, q):
     rows = project(store, key)
     retired = store.get("retired", key, {})
     history = events(store, key)
+    asked = {t["original"] for t in history}
     recent = Counter()
     previous = {}
     local = set()
@@ -220,14 +223,22 @@ def choose(store, session, q):
             continue
         level = cat.LEVELS.index(p["level"])
         count = len(cat.matches(p, cfg))
+        # 已见过的原题不能靠来源优势挤掉新题。错题复验优先独立构造变式。
+        available = []
+        if mode != RETRY:
+            available = [
+                text
+                for text in cat.interviews(p, cfg)
+                if digest(normalize(text)) not in asked
+            ]
         primary = {
-            FAST: (not p["core"], -count),
-            STEP: (abs(level - target),),
-            HARD: (not weak,),
+            FAST: (not p["core"], not available, -count),
+            STEP: (abs(level - target), not available),
+            HARD: (not available, not weak),
             RETRY: (not row["open"], -len(row["open"])),
         }[mode]
         rank = (pid in local, *primary, recent[pid], not weak, -count, pid)
-        eligible.append((rank, pid))
+        eligible.append((rank, pid, available))
     result = dict(
         excluded=dict(rejected),
         suggest=bool(core) and all(rows[i]["tested"] for i in core),
@@ -243,7 +254,7 @@ def choose(store, session, q):
             candidate=None,
             message="无合格题。可补资料、另开或结束复盘，等待用户决定",
         )
-    pid = min(eligible)[1]
+    _, pid, available = min(eligible)
     p = points[pid]
     prior = previous.get(pid)
     return dict(
@@ -253,6 +264,7 @@ def choose(store, session, q):
         condition=p["condition"],
         level=p["level"],
         support=sorted(cat.matches(p, cfg)),
+        interview_questions=available,
         previous=prior and prior["question"],
         snapshot=p["snapshot"],
     )
@@ -279,6 +291,10 @@ def ask(store, q):
     p = cat.current(store, key)[pid]
     text = q["question"]
     question(text, p)
+    require("source" not in q, "来源由题干和已核验资料确定，请勿指定来源")
+    # 去重会忽略标点和运算符，不能用同样的规则给不同 SQL 或场景署名。
+    links = cat.interviews(p, session["config"]).get(text)
+    source = dict(type=INTERVIEW, links=links) if links else dict(type=SIMULATED)
     original = digest(normalize(text))
     retired = store.get("retired", key, {})
     prior = None
@@ -301,6 +317,7 @@ def ask(store, q):
         pid=pid,
         seq=revision(store.db) + 1,
         question=text,
+        source=source,
         original=original,
         version=digest([original, p["snapshot"]]),
         material=p,
@@ -316,7 +333,7 @@ def ask(store, q):
     store.put("turn", tid, turn)
     session["turns"].append(tid)
     store.put("session", session["id"], session)
-    return dict(tid=tid, question=text, condition=p["condition"])
+    return dict(tid=tid, question=text, condition=p["condition"], source=source)
 
 
 def unfinished(store, q, live=True):
@@ -344,11 +361,16 @@ def answer(store, q):
     return {"saved": True}
 
 
+def main_source(turn):
+    """读取题次 turn 冻结的出处，旧版自行拟题无来源记录时按模拟题展示。"""
+    return turn.get("source", dict(type=SIMULATED))
+
+
 def evidence(store, q):
     """只在已有原答后向评判流程返回原题快照。"""
     t = store.get("turn", q["tid"])
     require(t and t["sid"] == q["sid"] and t["answers"], "尚无原答")
-    return t
+    return dict(t, source=main_source(t))
 
 
 def follow(store, q):
@@ -418,6 +440,8 @@ def resume(store, q):
             stage="选题",
             feedback=g.feedback(t, session["config"]["reply"]) if t["grades"] else {},
         )
+    if "follow" not in t:
+        result["source"] = main_source(t)
     return dict(
         result,
         stage="待答",
@@ -450,6 +474,7 @@ def recap(store, q):
     missing = []
     pending = []
     for i, t in enumerate(turns, 1):
+        t["source"] = main_source(t)
         if not t["answers"]:
             missing.append([i, "主问"])
         if "follow" in t and len(t["answers"]) < 2:

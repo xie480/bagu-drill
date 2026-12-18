@@ -100,8 +100,12 @@ class Installed(unittest.TestCase):
                 config.update(scope, scene="社招", rank="中级")
             sid = self.cli("start", select=config, confirmed=True)["sid"]
             pick = self.cli("candidate", sid=sid)
-            question = f"给定{mode}测试场景，如何判断？"
-            tid = self.cli(
+            question = (
+                pick["interview_questions"][0]
+                if mode == x.FAST
+                else f"给定{mode}测试场景，如何判断？"
+            )
+            asked = self.cli(
                 "ask",
                 sid=sid,
                 pid=pick["candidate"],
@@ -109,7 +113,13 @@ class Installed(unittest.TestCase):
                 question=question,
                 difference="隔离变式",
                 independent=True,
-            )["tid"]
+            )
+            tid = asked["tid"]
+            source = asked["source"]
+            self.assertEqual(
+                source["type"], x.INTERVIEW if mode == x.FAST else x.SIMULATED
+            )
+            self.assertEqual(self.cli("resume", sid=sid)["source"], source)
             ref = dict(sid=sid, tid=tid)
             self.assertEqual(self.cli("resume", sid=sid)["question"], question)
             self.cli("answer", **ref, slot=0, text="我的回答")
@@ -139,6 +149,7 @@ class Installed(unittest.TestCase):
                 self.assertIsNone(self.cli("candidate", sid=sid)["candidate"])
             self.cli("end", sid=sid)
             recap = self.cli("recap", sid=sid)
+            self.assertEqual(recap["turns"][0]["source"], source)
             self.assertEqual(recap["turns"][0]["answers"][0], "我的回答")
             if mode == x.RETRY:
                 self.assertFalse(recap["current"]["top5"])
