@@ -127,7 +127,7 @@ def project(store, key):
         weak = values["weak"] is not None and row["negative"] >= values["weak"]
         if strong and weak:
             row["conflict"] = True
-        elif strong:
+        elif strong and not row["open"]:
             row["status"] = KNOWN
         elif weak:
             row["status"] = WEAK

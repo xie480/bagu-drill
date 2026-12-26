@@ -97,6 +97,21 @@ class ProgressTests(Flow):
         )
         self.assertEqual(len(self.row()["history"]), 3)
 
+    def test_new_error_after_mastery(self):
+        """正向累计达标后新产生的错题仍可独立复验。"""
+        refs = [
+            self.practice(g.WRONG),
+            self.practice(g.PART, independent=False),
+            self.practice(g.RIGHT),
+        ]
+        self.publish(refs, weak=8)
+        self.practice(g.RIGHT)
+        self.practice(g.WRONG)
+        self.assertTrue(self.row()["open"])
+        self.assertEqual(self.row()["status"], p.CHECK)
+        self.practice(g.RIGHT, mode=x.RETRY)
+        self.assertFalse(self.row()["open"])
+
     def test_mastery(self):
         """已掌握默认排除，允许主动复验；非样本争议只撤回对应贡献。"""
         refs = [

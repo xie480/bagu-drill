@@ -91,6 +91,7 @@ class CatalogTests(Isolated):
         """只有转载、判据未核验、冲突和错误版本不能放行。"""
         b = load("redis")
         p = b["points"][0]
+        p.pop("simulation")  # 复现旧版仅依赖面经的准入规则。
         for source in b["sources"].values():
             if source["type"] == "面经":
                 source["origin"] = "https://example.org/original"
@@ -112,7 +113,7 @@ class CatalogTests(Isolated):
         """合并后旧标识退役，拆分不删除原始快照。"""
         b = load("redis")
         p = b["points"][0]
-        b["points"] += [dict(p, id=k, goal=k) for k in "abc"]
+        b["points"] = [p] + [dict(p, id=k, goal=k) for k in "abc"]
         with s.connect() as db:
             store = s.Store(db)
             c.ingest(store, dict(batch=b))

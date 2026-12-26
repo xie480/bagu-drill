@@ -53,7 +53,12 @@ def validate(turn, grade):
             if mark["hit"] or mark.get("quote"):
                 fields(mark, "quote")
                 require(mark["quote"] in answer, "引文与原答不符")
-            if mark["hit"]:
+            # 未重述不抹去主答。只有追答明确推翻先前命中才撤销。
+            if mark.get("retract") is True:
+                require(i in hits and not mark["hit"], "只能撤销已命中的要点")
+                fields(mark, "quote")
+                hits.remove(i)
+            elif mark["hit"]:
                 hits.add(i)
     require(
         grade["category"] != WRONG or len(hits) < size, "判错需指出未命中或矛盾要点"
@@ -96,6 +101,8 @@ def feedback(turn, reply):
             )
             if mark.get("quote"):
                 item["quote"] = mark["quote"]
+            if mark.get("retract") is True:
+                item["retract"] = True
             marks.append(item)
         details.append(dict(slot=slot, marks=marks))
     result["details"] = details

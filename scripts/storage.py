@@ -255,7 +255,8 @@ def migrate(db, path, version):
 def connect(init=False, wait=WAIT_SECONDS):
     """仅显式初始化可创建用户库，提供短事务连接，异常自动回滚。"""
     path = location()
-    if init:
+    # 自定义路径可能拼错或卷未挂载，只有默认目录允许自动创建。
+    if init and "BAGU_DRILL_DATA_DIR" not in os.environ:
         try:
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         except PermissionError as exc:

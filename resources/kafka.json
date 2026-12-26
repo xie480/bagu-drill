@@ -1,0 +1,463 @@
+{
+  "stack": "Kafka",
+  "version": "3.8",
+  "sources": {
+    "kintroduction": {
+      "url": "https://kafka.apache.org/38/getting-started/introduction/",
+      "locator": "Introduction",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    },
+    "kproducer-configs": {
+      "url": "https://kafka.apache.org/38/configuration/producer-configs/",
+      "locator": "Producer Configs",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    },
+    "redisi2": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/688423131152760832",
+      "origin": "https://www.nowcoder.com/discuss/688423131152760832",
+      "scene": "社招",
+      "role": "后端",
+      "locator": "成都 Java 社招面经（5年经验）",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "kdesign": {
+      "url": "https://kafka.apache.org/38/design/design/",
+      "locator": "Design",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    },
+    "kconsumer-configs": {
+      "url": "https://kafka.apache.org/38/configuration/consumer-configs/",
+      "locator": "Consumer Configs",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    },
+    "kjob": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/353159266225823744",
+      "origin": "https://www.nowcoder.com/discuss/353159266225823744",
+      "scene": "社招",
+      "role": "后端",
+      "locator": "顺丰Java后端社招3～5年经验",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "log": {
+      "url": "https://kafka.apache.org/38/configuration/topic-level-configs/",
+      "locator": "Topic-Level Configs",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    },
+    "monitor": {
+      "url": "https://kafka.apache.org/38/operations/monitoring/",
+      "locator": "Monitoring",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    },
+    "kbasic-kafka-operations": {
+      "url": "https://kafka.apache.org/38/operations/basic-kafka-operations/",
+      "locator": "Basic Kafka Operations",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "3.8"
+    }
+  },
+  "points": [
+    {
+      "id": "partition",
+      "area": "分区",
+      "goal": "订单保序",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "基础",
+      "terms": [
+        "Partition",
+        "分区"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "redisi2",
+          "claim": "Kafka 如何保障顺序消费",
+          "checked": true,
+          "interview": {
+            "question": "Kafka 如何保障顺序消费？",
+            "locator": "Kafka 如何保障顺序消费",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "kintroduction",
+          "claim": "只有分区内有序，相关事件用稳定键和分区规则发到同一分区，发送端避免重试乱序",
+          "checked": true
+        },
+        {
+          "ref": "kproducer-configs",
+          "claim": "消费者按分区顺序处理，异步并发完成仍可能打乱业务顺序",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Kafka 如何保障顺序消费？",
+        "pitfall": "主题全局有序",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "isr",
+      "area": "复制",
+      "goal": "同步副本",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "机制",
+      "terms": [
+        "ISR",
+        "同步副本"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "kdesign",
+          "claim": "Leader 接收写入，Follower 拉取并复制分区日志",
+          "checked": true
+        },
+        {
+          "ref": "kdesign",
+          "claim": "长时间未跟上进度的副本会被移出同步集合，追上后可以重新加入",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "分区有三个副本，为什么 ISR 里可能只剩两个？",
+        "pitfall": "ISR 等于所有已分配副本",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "acks",
+      "area": "可靠性",
+      "goal": "确认级别",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "机制",
+      "terms": [
+        "acks",
+        "确认级别"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "redisi2",
+          "claim": "Kafka ack 有几种及区别",
+          "checked": true,
+          "interview": {
+            "question": "Kafka 的 acks 有哪几种设置，区别是什么？",
+            "locator": "Kafka ack 有几种及区别",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "kproducer-configs",
+          "claim": "0 不等响应，1 等 Leader 本地追加，Leader 故障可能丢失尚未复制的记录",
+          "checked": true
+        },
+        {
+          "ref": "kdesign",
+          "claim": "all 等当前 ISR 确认，最小同步副本配置限制可接受写入的条件",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Kafka 的 acks 有哪几种设置，区别是什么？",
+        "pitfall": "all 等待所有配置副本",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "offset",
+      "area": "消费",
+      "goal": "位点与重放",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "基础",
+      "terms": [
+        "offset",
+        "消费位点"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "kdesign",
+          "claim": "同组从已提交的下一读取位置恢复，可能重复处理已执行记录",
+          "checked": true
+        },
+        {
+          "ref": "kconsumer-configs",
+          "claim": "先提交再办业务又可能跳过未处理记录，外部写入需幂等或协调保存进度",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "数据库更新完但没提交 Offset 就重启，会发生什么？",
+        "pitfall": "把拉取位置当提交位置",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "group",
+      "area": "消费",
+      "goal": "组内并行",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "基础",
+      "terms": [
+        "Consumer Group",
+        "消费组"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "kintroduction",
+          "claim": "常规组订阅下每个分区同一时刻只分配给组内一个消费者",
+          "checked": true
+        },
+        {
+          "ref": "kdesign",
+          "claim": "只订这个主题时最多三个有分区，不同组可以分别消费",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "三个分区配五个同组消费者，能五个都忙吗？",
+        "pitfall": "增加线程必然提高并行度",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "balance",
+      "area": "消费",
+      "goal": "慢处理与重平衡",
+      "condition": "RocketMQ 5.x，对照 4.x 客户端",
+      "level": "挑战",
+      "terms": [
+        "rebalance",
+        "重平衡"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "kconsumer-configs",
+          "claim": "普通动态成员两次 poll 间隔超过 max.poll.interval.ms 会导致重新分配",
+          "checked": true
+        },
+        {
+          "ref": "kconsumer-configs",
+          "claim": "限制每次 poll 条数、缩短单批处理时间或按实际耗时调间隔，避免未处理先提交",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "消费者心跳还在，为什么处理一批慢任务后仍会发生重平衡？",
+        "pitfall": "只调心跳频率",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "idempotence",
+      "area": "生产",
+      "goal": "重发去重",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "机制",
+      "terms": [
+        "PID",
+        "幂等生产者"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "kjob",
+          "claim": "第1题，Kafka 消息重复",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "kdesign",
+          "claim": "生产者 ID 与分区序列号帮助 Broker 识别同一批次重发",
+          "checked": true
+        },
+        {
+          "ref": "kproducer-configs",
+          "claim": "新业务发送和外部副作用不在该保证内，仍要按业务键防重",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "生产者超时重试，开启幂等后还要做业务去重吗？",
+        "pitfall": "把幂等生产当全链路去重",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "eos",
+      "area": "事务",
+      "goal": "读处理写边界",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "挑战",
+      "terms": [
+        "EOS",
+        "事务"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "kdesign",
+          "claim": "把输出记录和消费位点放入同一事务，失败中止后重试",
+          "checked": true
+        },
+        {
+          "ref": "kconsumer-configs",
+          "claim": "下游用 read_committed 隔离未提交或中止的事务，外部数据库不自动参与",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "消费后写回另一个 Kafka 主题，Exactly-once 能覆盖到哪里？",
+        "pitfall": "把外部 HTTP 调用算入事务",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "cleanup",
+      "area": "存储",
+      "goal": "清理策略",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "机制",
+      "terms": [
+        "compaction",
+        "日志压缩"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "log",
+          "claim": "delete 依据时间或大小清理日志段，compact 按键保留最新状态",
+          "checked": true
+        },
+        {
+          "ref": "kdesign",
+          "claim": "压缩异步进行，旧值不会立刻消失，空值墓碑用于表示删除",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "用 Kafka 保存用户最新配置，旧配置会什么时候消失？",
+        "pitfall": "压缩后 Offset 会重新编号",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "lag",
+      "area": "运维",
+      "goal": "分区积压",
+      "condition": "Kafka 3.8，常规消费者组",
+      "level": "挑战",
+      "terms": [
+        "lag",
+        "堆积"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "kjob",
+          "claim": "第1题，怎么解决消息堆积问题",
+          "checked": true,
+          "interview": {
+            "question": "Kafka 消息堆积怎么解决？",
+            "locator": "第1题，怎么解决消息堆积问题",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "monitor",
+          "claim": "按分区看 lag 和生产消费速率，区分热分区、下游变慢与整体容量不足",
+          "checked": true
+        },
+        {
+          "ref": "kbasic-kafka-operations",
+          "claim": "有空闲分区再扩消费，扩分区要考虑键映射变化和存量不会自动重分布",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Kafka 消息堆积怎么解决？",
+        "pitfall": "只增加消费组实例",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    }
+  ]
+}

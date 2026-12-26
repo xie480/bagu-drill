@@ -1,0 +1,402 @@
+{
+  "stack": "RabbitMQ",
+  "version": "4.1",
+  "sources": {
+    "bexchanges": {
+      "url": "https://www.rabbitmq.com/docs/4.1/exchanges",
+      "locator": "Exchanges",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bconfirms": {
+      "url": "https://www.rabbitmq.com/docs/4.1/confirms",
+      "locator": "Consumer Acknowledgements and Publisher Confirms",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bpublishers": {
+      "url": "https://www.rabbitmq.com/docs/4.1/publishers",
+      "locator": "Publishers",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bqueues": {
+      "url": "https://www.rabbitmq.com/docs/4.1/queues",
+      "locator": "Queues",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "breliability": {
+      "url": "https://www.rabbitmq.com/docs/4.1/reliability",
+      "locator": "Reliability Guide",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bdlx": {
+      "url": "https://www.rabbitmq.com/docs/4.1/dlx",
+      "locator": "Dead Letter Exchanges",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bconsumer-prefetch": {
+      "url": "https://www.rabbitmq.com/docs/4.1/consumer-prefetch",
+      "locator": "Consumer Prefetch",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bttl": {
+      "url": "https://www.rabbitmq.com/docs/4.1/ttl",
+      "locator": "Time-To-Live and Expiration",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "bquorum-queues": {
+      "url": "https://www.rabbitmq.com/docs/4.1/quorum-queues",
+      "locator": "Quorum Queues",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "4.1"
+    },
+    "spring": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/353156396214591488",
+      "origin": "https://www.nowcoder.com/discuss/353156396214591488",
+      "scene": "校招",
+      "role": "后端",
+      "locator": "分享下菜鸡的Java春招历程，附面经",
+      "at": "2026-12-26",
+      "checked": true
+    }
+  },
+  "points": [
+    {
+      "id": "route",
+      "area": "AMQP",
+      "goal": "交换器路由",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "基础",
+      "terms": [
+        "Binding",
+        "绑定"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bexchanges",
+          "claim": "发布到交换器，绑定定义交换器到队列的路由关系",
+          "checked": true
+        },
+        {
+          "ref": "bexchanges",
+          "claim": "direct 按键精确匹配，topic 支持分段通配，fanout 广播到绑定目标",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "订单事件需要按地区分发，Exchange 如何把消息送到 Queue？",
+        "pitfall": "交换器负责长期保存消息",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "confirm",
+      "area": "发布",
+      "goal": "路由失败",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "机制",
+      "terms": [
+        "Publisher Confirm",
+        "发布确认"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bconfirms",
+          "claim": "发布确认只描述 Broker 对发布的处理，无法路由的消息也可能获确认",
+          "checked": true
+        },
+        {
+          "ref": "bpublishers",
+          "claim": "需要感知无路由时开启 mandatory 并处理退回，消费确认另算",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Publisher Confirm 收到 ack，为什么队列里仍可能没有这条消息？",
+        "pitfall": "把 confirm 当作消费者回执",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "durable",
+      "area": "可靠性",
+      "goal": "重启恢复",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "基础",
+      "terms": [
+        "persistent",
+        "持久消息"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bqueues",
+          "claim": "队列持久化保留队列定义，经典队列还需投递持久消息",
+          "checked": true
+        },
+        {
+          "ref": "bconfirms",
+          "claim": "发布方等待确认以判断是否被可靠接收，未确认时处理不确定结果",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "经典队列声明成 durable，重启后消息就一定还在吗？",
+        "pitfall": "只设置 durable",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "ack",
+      "area": "消费",
+      "goal": "消费确认时机",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "基础",
+      "terms": [
+        "basic.ack",
+        "手动确认"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bconfirms",
+          "claim": "业务成功且结果可恢复后在收到投递的通道上确认",
+          "checked": true
+        },
+        {
+          "ref": "breliability",
+          "claim": "提前确认可能丢业务，提交后确认前断线可能重投，业务需幂等",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "订单服务用手动 ACK，应该什么时候确认？",
+        "pitfall": "收到消息立即确认",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "nack",
+      "area": "消费",
+      "goal": "负确认循环",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "机制",
+      "terms": [
+        "NACK",
+        "拒绝"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bconfirms",
+          "claim": "检查 basic.nack 或 reject 的 requeue，立即重新入队可能形成循环",
+          "checked": true
+        },
+        {
+          "ref": "bdlx",
+          "claim": "不可恢复时拒绝重排，配置死信路由接收，否则消息可能被丢弃",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "同一条错误消息反复被拿到，怎么让它停下来？",
+        "pitfall": "拒绝一定进入死信队列",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "prefetch",
+      "area": "性能",
+      "goal": "在途上限",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "机制",
+      "terms": [
+        "Prefetch",
+        "预取"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bconsumer-prefetch",
+          "claim": "手动确认时用 prefetch 限制未确认投递数，常用非全局设置按消费者生效",
+          "checked": true
+        },
+        {
+          "ref": "bconfirms",
+          "claim": "减小上限有助公平和内存控制，过小可能因等待确认降低吞吐",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "一个慢消费者占住很多任务，怎样把工作分给空闲实例？",
+        "pitfall": "把预取当每秒限速",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "ttl",
+      "area": "调度",
+      "goal": "死信延迟",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "挑战",
+      "terms": [
+        "TTL",
+        "DLX"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bttl",
+          "claim": "已过期消息可能等到队头才被清理或死信，长任务可能挡在前面",
+          "checked": true
+        },
+        {
+          "ref": "bdlx",
+          "claim": "死信交换器需正确绑定目标队列，可按延迟档分队列降低阻塞",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "同一队列用不同消息 TTL 做延迟任务，短任务为什么反而晚了？",
+        "pitfall": "TTL 是精确定时器",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "quorum",
+      "area": "高可用",
+      "goal": "多数派",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "挑战",
+      "terms": [
+        "Raft",
+        "仲裁队列"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bquorum-queues",
+          "claim": "基于 Raft 的复制队列需要多数成员可用，三成员至少要两个",
+          "checked": true
+        },
+        {
+          "ref": "bquorum-queues",
+          "claim": "只剩一台不能继续安全提交，需恢复多数派，副本增加也有复制成本",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "三成员 Quorum Queue 断开两台后还能继续写吗？",
+        "pitfall": "任一副本存活就能继续确认",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "loss",
+      "area": "故障恢复",
+      "goal": "消息丢失排查",
+      "condition": "RabbitMQ 4.1，AMQP 0-9-1",
+      "level": "挑战",
+      "terms": [
+        "消息可靠性",
+        "端到端确认"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "项目追问消息丢失，回答涉及 RabbitMQ 确认、持久化与应答",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "breliability",
+          "claim": "逐段检查发布确认、路由和持久化，区分未到达与未持久保存",
+          "checked": true
+        },
+        {
+          "ref": "bconfirms",
+          "claim": "核对消费确认和业务提交的顺序，提前确认后崩溃会留下业务缺口",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "RabbitMQ 消息丢失是怎么产生的？",
+        "pitfall": "仅凭队列为空判断丢消息",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    }
+  ]
+}

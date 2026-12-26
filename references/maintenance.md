@@ -6,6 +6,8 @@
 
 结束后 plan 带 sid 查看全部关键链接、关联点及独立样本。实际打开官方发布记录与 links 中的原文，对照 catalog 的技术主张和适用条件。检查每个相关点，区分排版变化、版本差异和原依据错误。新技术版本用独立范围接入，不用新版改判旧答。当前范围发生实质变化只更新受影响点，提供 reason。暂缺依据时设置 conflict，不能继续出题。网络中断用 maintain* 带 sid 和 blocked 原因，后续 panel.pending 逐场恢复。
 
+通用 MQ 没有统一产品版本。release 选本场用到的官方模式或规范链接，observed 写“通用”并在 difference 逐项说明实现条件。不得虚构发布号。
+
 每场对比原答、理由与后续独立表现。先排除错判与版本问题，再检查映射、题权、重复折减和两侧阈值是否持续失真。证据不足维持原值，写明样本缺口。检查完用 maintain* 带 sid、release（官方版本记录 URL）、observed（实际观察版本）、difference、calibration（检查结果及依据）、checks。checks 以每个原 URL 作键，值含 finding（定位及结论）和 affected（需更新的关联 id 列表，无变化为空）。有变化另带 batch，只含这些点的完整最新资料。报告旧新差异、待复验点、重算影响及下次建议。
 
 ## 复核

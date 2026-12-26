@@ -40,6 +40,7 @@
 默认情况下，练习库位于 `%LOCALAPPDATA%\bagu-drill\drill.sqlite3`。如需放到其他位置，可在 PowerShell 设置 Windows 用户级环境变量：
 
 ```powershell
+New-Item -ItemType Directory -Force -Path 'D:\BaguDrillData' | Out-Null
 [Environment]::SetEnvironmentVariable('BAGU_DRILL_DATA_DIR', 'D:\BaguDrillData', 'User')
 ```
 
@@ -112,7 +113,15 @@ Codex 会展示当前进度和可选模式，核对你要练的资料。确认�
 | 随附资料 | 可练范围 |
 | --- | --- |
 | [MySQL 8.4](resources/mysql.json) | 14 个领域、24 个考查点。后端校招可练 21 个，后端社招可练 18 个，两者有重叠。 |
-| [Redis 7.0](resources/redis.json) | 社招后端的 AOF 持久化示例，仅覆盖这一个考查点。 |
+| [Redis 7.0](resources/redis.json) | 32 点。编码、线程、持久化、缓存、故障切换、集群迁槽、锁、批处理和排障。 |
+| [MQ 通用](resources/mq.json) | 12 点。模型、削峰、可靠性、幂等、保序、重试、积压、Outbox 与容灾。 |
+| [RocketMQ 5.x](resources/rocketmq.json) | 10 点。路由、文件索引、确认、事务、FIFO、延迟、消费和主从。 |
+| [Kafka 3.8](resources/kafka.json) | 10 点。分区、复制、ISR、ACK、位点、重平衡、幂等、事务和日志清理。 |
+| [RabbitMQ 4.1](resources/rabbitmq.json) | 9 点。AMQP 路由、确认、持久化、预取、TTL、死信和仲裁队列。 |
+
+后五包共 73 点，后端校招和社招都能练。匹配岗位和场景后才使用对应原帖。按考点统计，27 点有相关面经，其中 8 点有能直接署名的具体问法。其余使用 AI 模拟。技术依据可从每个 JSON 的 rubric 和 sources 回查。数量表示当前随包范围，不代表市场频率。
+
+例如，输入“$bagu-drill，Java 后端社招，中级，只练 Kafka 3.8，从浅至深，评分与分析”。想练跨产品设计时指定“MQ 通用”。四种消息练习分别记录进度。说“先暂停”保留现场，说“结束复盘”则收尾。复盘先看失分原因和建议，想逐题核对时再要完整记录。
 
 考查点可以有多种问法。面经用来判断岗位会问什么，官方文档、规范或版本化源码用来判断答案是否成立。你可以查看 [MySQL 逐点来源清单](doc/ARCHITECTURE.md#mysql-84-首版覆盖清单)。
 
@@ -190,7 +199,7 @@ Skill 通过 <code>scripts/drill.py</code> 暴露结构化 CLI。Agent 从标准
 
 | Action | 类型 | 功能 |
 | --- | --- | --- |
-| <code>seed</code> | 写入 | 从安装包的 MySQL 或 Redis 公共资料包开始接入。 |
+| <code>seed</code> | 写入 | 按 doctor 返回的包名接入。已有范围用 missing_only=true 仅补缺失考点。 |
 | <code>ingest</code> | 写入 | 保存或增量更新技术栈、考查点、来源和逐点核验结果。 |
 | <code>catalog</code> | 查询 | 查看指定栈与版本的资料覆盖、核验状态，或查看单个考查点。 |
 | <code>material</code> | 查询 | 按资料快照标识读取原始判据和上一版资料。 |
@@ -290,7 +299,7 @@ Copy-Item -LiteralPath (Join-Path $oldDir '把这里替换成 data.name') -Desti
 3. **保留旧版。** 找到安装时打印的 `bagu-drill` 目录，核对本地修改后，把这个目录移到 `skills` 之外留作备份。不要移动整个 `skills` 目录或用户数据库。
 4. **重新安装。** 在新版源码目录运行 `python -B install.py`。新开 Codex 会话，让它查看历史场次，确认原有进度可读。
 
-如果只想更新某个技术栈的考点，直接让 Codex 核对该版本的资料并增量补充即可。
+旧版 Redis 库可以说“保留已有 AOF 和历史，备份后只补 Redis 7.0 缺失考点”。先恢复或结束在练场次。Agent 使用 `seed` 和 `missing_only=true`，跳过本地同名和已退役 ID。核对变化后重新确认。原 AOF 若仅支持社招，补缺不会擅自改成校招可用。需要更新同名点时另行比较 `catalog` 快照再增量接入。
 
 ## 常见问题
 

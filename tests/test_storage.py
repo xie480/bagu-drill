@@ -43,6 +43,8 @@ class Isolated(unittest.TestCase):
         """隔离当前用户并注册环境清理。"""
         self.root = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.dict(os.environ, LOCALAPPDATA=self.root))
+        # 自定义库优先级高于 LOCALAPPDATA，不能让测试继承用户库。
+        os.environ.pop("BAGU_DRILL_DATA_DIR", None)
         with s.connect(True):
             pass
 

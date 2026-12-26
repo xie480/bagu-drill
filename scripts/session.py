@@ -71,10 +71,11 @@ def panel(store, q):
             p
             for p in profiles
             if p["stack"].casefold() == config.get("stack", "").casefold()
+            and ("version" not in config or p["version"] == config["version"])
         ),
         None,
     )
-    if not suggested and profiles:
+    if profiles and not config.keys() & {"stack", "version"}:
         suggested = next((p for p in profiles if p["top5"] or p["weak"]), profiles[0])
     retry = suggested and (suggested["top5"] or suggested["weak"])
     advice = dict(
@@ -121,7 +122,7 @@ def start(store, q):
         "请先接入并确认此版本资料",
     )
     require(
-        any(cat.ready(p, config) for p in points.values()), "缺少该岗位和场景的双重依据"
+        any(cat.ready(p, config) for p in points.values()), "缺少该岗位和场景的可练资料"
     )
     sid = uid()
     session = dict(
@@ -257,6 +258,16 @@ def choose(store, session, q):
     _, pid, available = min(eligible)
     p = points[pid]
     prior = previous.get(pid)
+    sim = p.get("simulation")
+    example = None
+    if (
+        sim
+        and mode != RETRY
+        and sim["role"] == cfg["role"]
+        and cfg["scene"] in sim["scenes"]
+        and digest(normalize(sim["question"])) not in asked
+    ):
+        example = sim["question"]
     return dict(
         result,
         candidate=pid,
@@ -265,6 +276,7 @@ def choose(store, session, q):
         level=p["level"],
         support=sorted(cat.matches(p, cfg)),
         interview_questions=available,
+        simulation_question=example,
         previous=prior and prior["question"],
         snapshot=p["snapshot"],
     )
@@ -299,6 +311,9 @@ def ask(store, q):
     retired = store.get("retired", key, {})
     prior = None
     for prev in events(store, key):
+        # A→B→A 仍是原题，不能仅和最后一题比较。
+        if session["config"]["mode"] == RETRY:
+            require(prev["original"] != original, "复验请使用不同的变式")
         if prev["sid"] == session["id"]:
             require(prev["original"] != original, "本场原题不能重复")
         if resolve(prev, retired)[0] == pid:
@@ -350,8 +365,12 @@ def answer(store, q):
     """按主答或追答槽位保存原文，跳过时显式标记。"""
     t = unfinished(store, q)
     slot = int("follow" in t)
-    require(q["slot"] == slot == len(t["answers"]), "答题位置已变化")
+    require(
+        type(q["slot"]) is int and q["slot"] == slot == len(t["answers"]),
+        "答题位置已变化",
+    )
     if q.get("skip") is True:
+        require("text" not in q, "跳过与保存原答不能同时提交")
         require(not slot, "追问未答请按主答判定")
         t["skipped"] = True
     else:

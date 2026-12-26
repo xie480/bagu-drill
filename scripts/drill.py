@@ -20,9 +20,19 @@ def seed(store, q):
     s.require(q["name"] in names, "未知初始化包")
     batch = json.loads(names[q["name"]].read_text(encoding="utf8"))
     key = c.scope(batch["stack"], batch["version"])
-    s.require(
-        not c.current(store, key), "此范围已有资料，请先查看 catalog 并按需增量接入"
-    )
+    points = c.current(store, key)
+    if q.get("missing_only") is True:
+        # 升级只补空位。已退役的考点不能因安装新版而重新上线。
+        retired = store.get("retired", key, {})
+        batch["points"] = [
+            p
+            for p in batch["points"]
+            if p["id"] not in points and p["id"] not in retired
+        ]
+        if not batch["points"]:
+            return dict(changed=[], token=s.digest(points), **c.coverage(points))
+    else:
+        s.require(not points, "此范围已有资料，请先查看 catalog 并按需增量接入")
     return c.ingest(store, dict(batch=batch))
 
 

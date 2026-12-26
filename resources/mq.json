@@ -1,0 +1,606 @@
+{
+  "stack": "MQ",
+  "version": "通用",
+  "sources": {
+    "apublisher-subscriber": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber",
+      "locator": "Publisher-Subscriber Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "acompeting-consumers": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers",
+      "locator": "Competing Consumers Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "aqueue-based-load-leveling": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling",
+      "locator": "Queue-Based Load Leveling Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "athrottling": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling",
+      "locator": "Throttling Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "spring": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/353156396214591488",
+      "origin": "https://www.nowcoder.com/discuss/353156396214591488",
+      "scene": "校招",
+      "role": "后端",
+      "locator": "分享下菜鸡的Java春招历程，附面经",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "breliability": {
+      "url": "https://www.rabbitmq.com/docs/4.1/reliability",
+      "locator": "Reliability Guide",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "bconfirms": {
+      "url": "https://www.rabbitmq.com/docs/4.1/confirms",
+      "locator": "Consumer Acknowledgements and Publisher Confirms",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "ling": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/664192060047568896",
+      "origin": "https://www.nowcoder.com/discuss/664192060047568896",
+      "scene": "社招",
+      "role": "后端",
+      "locator": "领星-Java开发岗技术面",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "outbox": {
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+      "locator": "Transactional outbox pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "aretry": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry",
+      "locator": "Retry Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "mqjob": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/feed/main/detail/2bc901d1706d4f32b39ae4ba3a3d314d",
+      "origin": "https://www.nowcoder.com/feed/main/detail/2bc901d1706d4f32b39ae4ba3a3d314d",
+      "scene": "校招",
+      "role": "后端",
+      "locator": "26秋招字节后端一面面经",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "asequential-convoy": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sequential-convoy",
+      "locator": "Sequential Convoy Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "mqdelay": {
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html",
+      "locator": "Amazon SQS delay queues",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "mqdead": {
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "locator": "Using dead-letter queues in Amazon SQS",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "mqbatch": {
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-batch-api-actions.html",
+      "locator": "Amazon SQS batch actions",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "batchapi": {
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_DeleteMessageBatch.html",
+      "locator": "Amazon SQS API · DeleteMessageBatch",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "m04transactionmessage": {
+      "url": "https://rocketmq.apache.org/docs/featureBehavior/04transactionmessage/",
+      "locator": "Transaction Message",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    },
+    "bquorum-queues": {
+      "url": "https://www.rabbitmq.com/docs/4.1/quorum-queues",
+      "locator": "Quorum Queues",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "通用"
+    }
+  },
+  "points": [
+    {
+      "id": "model",
+      "area": "消息模型",
+      "goal": "分发与竞争",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "基础",
+      "terms": [
+        "发布订阅",
+        "竞争消费者"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "apublisher-subscriber",
+          "claim": "让不同业务各自订阅同一事件，发送方无需同步等待各自处理",
+          "checked": true
+        },
+        {
+          "ref": "acompeting-consumers",
+          "claim": "同一业务的多个实例竞争同一份任务，仍要容忍重投",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "支付成功后积分和通知都要处理，通知服务还有多个实例，怎么分发？",
+        "pitfall": "把所有实例放在同一个竞争队列",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "peak",
+      "area": "流量治理",
+      "goal": "突发削峰",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "基础",
+      "terms": [
+        "削峰填谷",
+        "背压"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "百万个请求下的队列保护",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "aqueue-based-load-leveling",
+          "claim": "先暂存突发请求，让消费速率服从下游容量",
+          "checked": true
+        },
+        {
+          "ref": "athrottling",
+          "claim": "持续入流超过处理能力会积压，需要限流或拒绝超额请求",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "秒杀流量是平时十倍，接入消息队列能保护库存服务吗？",
+        "pitfall": "把入队成功当成业务完成",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "delivery",
+      "area": "可靠性",
+      "goal": "端到端确认",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "机制",
+      "terms": [
+        "发送确认",
+        "消费确认"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "ling",
+          "claim": "第2节，怎么保证消息不丢失",
+          "checked": true,
+          "interview": {
+            "question": "怎么保证 MQ 消息不丢失？",
+            "locator": "第2节，怎么保证消息不丢失",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "breliability",
+          "claim": "发送方检查路由及发送确认，结合持久化和副本策略评估故障范围",
+          "checked": true
+        },
+        {
+          "ref": "bconfirms",
+          "claim": "消费者完成可恢复的业务提交后再确认，确认丢失时允许重投并去重",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "怎么保证 MQ 消息不丢失？",
+        "pitfall": "生产确认代表下游处理成功",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "dedupe",
+      "area": "可靠性",
+      "goal": "业务幂等",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "基础",
+      "terms": [
+        "幂等",
+        "去重"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "mqjob",
+          "claim": "项目第2问，消息队列如何保证不重复消费",
+          "checked": true,
+          "interview": {
+            "question": "消息队列如何保证不重复消费？",
+            "locator": "项目第2问，消息队列如何保证不重复消费",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "outbox",
+          "claim": "超时重发或消费成功后确认丢失都可能重复投递",
+          "checked": true
+        },
+        {
+          "ref": "aretry",
+          "claim": "使用稳定业务标识，让去重记录和业务变更共同提交或使变更天然幂等",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "消息队列如何保证不重复消费？",
+        "pitfall": "只有进程内布尔标记",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "order",
+      "area": "消息模型",
+      "goal": "局部保序",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "机制",
+      "terms": [
+        "顺序消息",
+        "FIFO"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "消息顺序性与可靠性",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "asequential-convoy",
+          "claim": "按订单分组并按业务顺序发送，组内串行处理",
+          "checked": true
+        },
+        {
+          "ref": "acompeting-consumers",
+          "claim": "不同订单并行，单组失败要处理后续越序风险",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "同一订单有创建和取消事件，怎么保序又保留并发？",
+        "pitfall": "把出队顺序当完成顺序",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "delay",
+      "area": "调度",
+      "goal": "延迟关单",
+      "condition": "业务设置半小时截止，系统支持延时调度",
+      "level": "机制",
+      "terms": [
+        "延迟消息",
+        "超时关单"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "mqdelay",
+          "claim": "延迟投递控制最早可见时间，积压仍可能延后处理",
+          "checked": true
+        },
+        {
+          "ref": "aretry",
+          "claim": "执行时重查截止时间和支付状态，以幂等条件更新避免重复关单",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "下单半小时还没支付就关闭，消息晚到或重发怎么办？",
+        "pitfall": "定时可见等于准时执行",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "dead",
+      "area": "故障恢复",
+      "goal": "毒消息隔离",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "机制",
+      "terms": [
+        "DLQ",
+        "死信"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "aretry",
+          "claim": "区分暂时和永久错误，暂时故障限次退避重试",
+          "checked": true
+        },
+        {
+          "ref": "mqdead",
+          "claim": "超过阈值隔离到死信队列，定位修复后受控重放",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "第三方接口持续失败，怎样避免一条消息拖垮队列？",
+        "pitfall": "无限立即重试",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "lag",
+      "area": "流量治理",
+      "goal": "积压处置",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "挑战",
+      "terms": [
+        "积压",
+        "消费速率"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "aqueue-based-load-leveling",
+          "claim": "对比到达率、完成率和等待时间，定位慢依赖或消费能力不足",
+          "checked": true
+        },
+        {
+          "ref": "acompeting-consumers",
+          "claim": "有并行空间和下游余量再扩容，否则先限流保护依赖",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "队列越堆越长，怎么判断加消费者有没有用？",
+        "pitfall": "只看队列长度就扩容",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "batch",
+      "area": "性能",
+      "goal": "批次失败",
+      "condition": "支持逐项返回批处理结果的队列，以 SQS 为例",
+      "level": "机制",
+      "terms": [
+        "批处理",
+        "部分失败"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "mqbatch",
+          "claim": "合并请求能摊薄开销，但整批响应成功仍可能有单项失败",
+          "checked": true
+        },
+        {
+          "ref": "batchapi",
+          "claim": "核对各项结果，只重试可恢复的失败项并容忍重投",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "批量删除已处理消息时请求成功，能把整批都记成已确认吗？",
+        "pitfall": "只看 HTTP 状态码",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "outbox",
+      "area": "一致性",
+      "goal": "本地事件表",
+      "condition": "通用消息模型，具体保证以所选实现和配置为准",
+      "level": "挑战",
+      "terms": [
+        "Outbox",
+        "本地消息表"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "分布式事务和本地消息表",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "outbox",
+          "claim": "将订单和待发事件写进同一个本地事务",
+          "checked": true
+        },
+        {
+          "ref": "outbox",
+          "claim": "独立转发器轮询或订阅变更，发布后再记录进度，下游处理重复事件",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "订单提交后进程崩了，怎样保证发货事件还能发出去？",
+        "pitfall": "事务内直接调用远程队列就能原子提交",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "tx",
+      "area": "一致性",
+      "goal": "事务消息边界",
+      "condition": "支持半消息和本地事务回查的系统",
+      "level": "挑战",
+      "terms": [
+        "事务消息",
+        "最终一致性"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "m04transactionmessage",
+          "claim": "预提交和本地结果确认协调的是本地提交与消息可见性",
+          "checked": true
+        },
+        {
+          "ref": "outbox",
+          "claim": "消费端仍需幂等重试和失败补偿，不能获得跨服务同时提交",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "系统支持事务消息，还需要处理下游扣款失败吗？",
+        "pitfall": "把最终一致当全局回滚",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "dr",
+      "area": "容灾",
+      "goal": "副本确认取舍",
+      "condition": "跨机房副本，区分同步确认和异步复制",
+      "level": "挑战",
+      "terms": [
+        "容灾",
+        "复制确认"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "bquorum-queues",
+          "claim": "把远端确认纳入成功条件会把网络往返和故障引入写路径",
+          "checked": true
+        },
+        {
+          "ref": "breliability",
+          "claim": "异步复制可缩短等待但切换可能缺数据，按容许丢失和恢复目标选方案",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "跨机房部署时，为什么多等一份写入确认可能影响下单？",
+        "pitfall": "有副本就一定可写且无损",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    }
+  ]
+}
