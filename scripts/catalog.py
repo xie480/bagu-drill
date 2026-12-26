@@ -168,7 +168,7 @@ def matches(p, config=None):
         if not config or (
             src["scene"] == config["scene"] and src["role"] == config["role"]
         ):
-            result.add(src["origin"])
+            result.add(urlsplit(src["origin"])._replace(fragment="").geturl())
     return result
 
 
@@ -278,7 +278,7 @@ def ingest(store, q):
         seen.add(pid)
         old = points.get(pid)
         fingerprint = digest(p)
-        if old and fingerprint == old["hash"]:
+        if old and fingerprint == old["hash"] and raw.get("invalidate") is not True:
             continue
         require(
             not any(x["goal"] == p["goal"] and i != pid for i, x in points.items()),

@@ -71,10 +71,11 @@ def panel(store, q):
             p
             for p in profiles
             if p["stack"].casefold() == config.get("stack", "").casefold()
+            and ("version" not in config or p["version"] == config["version"])
         ),
         None,
     )
-    if not suggested and profiles:
+    if profiles and not config.keys() & {"stack", "version"}:
         suggested = next((p for p in profiles if p["top5"] or p["weak"]), profiles[0])
     retry = suggested and (suggested["top5"] or suggested["weak"])
     advice = dict(
@@ -299,6 +300,9 @@ def ask(store, q):
     retired = store.get("retired", key, {})
     prior = None
     for prev in events(store, key):
+        # A→B→A 仍是原题，不能仅和最后一题比较。
+        if session["config"]["mode"] == RETRY:
+            require(prev["original"] != original, "复验请使用不同的变式")
         if prev["sid"] == session["id"]:
             require(prev["original"] != original, "本场原题不能重复")
         if resolve(prev, retired)[0] == pid:
@@ -350,8 +354,12 @@ def answer(store, q):
     """按主答或追答槽位保存原文，跳过时显式标记。"""
     t = unfinished(store, q)
     slot = int("follow" in t)
-    require(q["slot"] == slot == len(t["answers"]), "答题位置已变化")
+    require(
+        type(q["slot"]) is int and q["slot"] == slot == len(t["answers"]),
+        "答题位置已变化",
+    )
     if q.get("skip") is True:
+        require("text" not in q, "跳过与保存原答不能同时提交")
         require(not slot, "追问未答请按主答判定")
         t["skipped"] = True
     else:
