@@ -23,6 +23,8 @@ class Installed(unittest.TestCase):
             LOCALAPPDATA=str(root / "profile"),
             CODEX_HOME=str(root / "codex"),
         )
+        # 自定义库优先级高于 LOCALAPPDATA，不能让测试继承用户库。
+        self.env.pop("BAGU_DRILL_DATA_DIR", None)
         self.folders = [root / "第一工作区", root / "second"]
         for folder in self.folders:
             folder.mkdir()
