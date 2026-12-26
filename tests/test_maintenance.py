@@ -2,7 +2,7 @@
 
 from test_session import Flow, judgement, x, g, s, c, load
 import maintenance as m
-from drill import execute, seed
+from drill import execute
 
 
 class MaintenanceTests(Flow):
@@ -68,7 +68,9 @@ class MaintenanceTests(Flow):
 
     def test_exhaustion(self):
         """动态栈确认前、场内无题时均不自动切换或收尾。"""
-        data = self.call(seed, name="redis")
+        batch = load("redis")
+        batch["points"] = batch["points"][:1]
+        data = self.call(c.ingest, batch=batch)
         scope = dict(stack="Redis", version="7.0")
         with self.assertRaises(s.Invalid):
             self.begin(**scope, scene="社招")

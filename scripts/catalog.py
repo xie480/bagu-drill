@@ -143,6 +143,18 @@ def prepare(batch, p):
             "terms",
         )
     }
+    if "simulation" in p:
+        # 模拟问法只能声明面向哪些岗位，不能增加独立面经计数。
+        sim = p["simulation"]
+        fields(sim, "question", "pitfall", "role")
+        question(sim["question"], p)
+        require(
+            isinstance(sim["scenes"], list)
+            and sim["scenes"]
+            and set(sim["scenes"]) <= SCENES.keys(),
+            "模拟题招聘场景无效",
+        )
+        point["simulation"] = sim
     if p.get("conflict"):
         point["conflict"] = p["conflict"]
     return dict(
@@ -225,8 +237,13 @@ def interviews(p, config):
 
 
 def ready(p, config=None):
-    """判断考查点在目标岗位是否同时具备两类依据。"""
-    return bool(p["technical"] and matches(p, config))
+    """按岗位和场景判断能否使用已核实技术判据或对应面经。"""
+    sim = p.get("simulation")
+    simulated = sim and (
+        not config
+        or (config["role"] == sim["role"] and config["scene"] in sim["scenes"])
+    )
+    return bool(p["technical"] and (matches(p, config) or simulated))
 
 
 def coverage(points, config=None):
@@ -245,6 +262,8 @@ def coverage(points, config=None):
                 if count > 1
                 else "有记录"
                 if count
+                else "AI 模拟"
+                if ready(p, config)
                 else "待核验",
                 ready=ready(p, config),
                 sources={k: v["url"] for k, v in p["refs"].items()},
@@ -317,7 +336,7 @@ def confirm(store, q):
     """将用户补充完成的确认绑定至可练资料的确切快照。"""
     key = scope(q["stack"], q["version"])
     points = current(store, key)
-    require(any(ready(p) for p in points.values()), "缺少双重依据，不能确认")
+    require(any(ready(p) for p in points.values()), "没有符合条件的可练资料，不能确认")
     require(
         q.get("complete") is True and q["token"] == digest(points),
         "请先展示最新资料并获得补充确认",

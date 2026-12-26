@@ -69,6 +69,103 @@ class Installed(unittest.TestCase):
         self.request = body["next"]
         return body["data"]
 
+    def test_copy_failure(self):
+        """缺文件导致的安装失败不得留下冒充完整安装的目录。"""
+        import shutil
+
+        self.env["CODEX_HOME"] = str(self.folders[0] / "empty")
+        broken = self.folders[0] / "broken"
+        broken.mkdir()
+        shutil.copy2(ROOT / "install.py", broken)
+        self.assertNotEqual(
+            self.launch(broken / "install.py", check=False).returncode, 0
+        )
+        self.assertFalse(
+            (Path(self.env["CODEX_HOME"]) / "skills" / "bagu-drill").exists()
+        )
+
+    def test_pack_matrix(self):
+        """真实 CLI 交替工作目录跑五栈四模式，人工构造判据只验证协议。"""
+        from test_packs import PACKS
+
+        self.cli("init")
+        for name, count in PACKS.items():
+            batch = load(name)
+            scope = dict(stack=batch["stack"], version=batch["version"])
+            token = self.cli("seed", name=name)["token"]
+            self.cli("confirm", **scope, token=token, complete=True)
+            points = {point["id"]: point for point in batch["points"]}
+            for mode, reply in (
+                (x.FAST, g.QUIET),
+                (x.RETRY, g.FULL),
+                (x.STEP, g.BRIEF),
+                (x.HARD, g.FULL),
+            ):
+                with self.subTest(name=name, mode=mode):
+                    cfg = dict(CONFIG, **scope, mode=mode, reply=reply)
+                    if mode in (x.HARD, x.STEP):
+                        cfg.update(scene="社招", rank="中级")
+                    sid = self.cli("start", select=cfg, confirmed=True)["sid"]
+                    pick = self.cli("candidate", sid=sid)
+                    pid = pick["candidate"]
+                    raw = points[pid]
+                    if mode == x.HARD:
+                        self.assertEqual(pick["level"], "挑战")
+                    if mode == x.STEP:
+                        self.assertEqual(pick["level"], "基础")
+                    real = pick["interview_questions"]
+                    question = real[0] if real else pick["simulation_question"]
+                    if not question:
+                        question = f"在{mode}的隔离验收条件下，怎样解释{pick['goal']}？"
+                    asked = self.cli(
+                        "ask",
+                        sid=sid,
+                        pid=pid,
+                        snapshot=pick["snapshot"],
+                        question=question,
+                        independent=True,
+                        difference="换用不同现场条件",
+                    )
+                    ref = dict(sid=sid, tid=asked["tid"])
+                    self.assertEqual(
+                        asked["source"]["type"], x.INTERVIEW if real else x.SIMULATED
+                    )
+                    self.assertEqual(self.cli("resume", sid=sid)["question"], question)
+                    wrong = mode == x.FAST
+                    main, extra = [item["claim"] for item in raw["rubric"]]
+                    if wrong:
+                        main, extra = "不清楚", "还是不知道"
+                    self.cli("answer", **ref, slot=0, text=main)
+                    self.assertTrue(self.cli("resume", sid=sid)["can_follow"])
+                    self.cli("follow", **ref, index=1, text="这个判断有哪些限制？")
+                    self.assertEqual(self.cli("resume", sid=sid)["slot"], 1)
+                    self.cli("answer", **ref, slot=1, text=extra)
+                    self.assertFalse(self.cli("resume", sid=sid)["can_follow"])
+                    evidence = self.cli("evidence", **ref)
+                    self.assertEqual(evidence["answers"], [main, extra])
+                    self.assertEqual(evidence["material"]["stack"], scope["stack"])
+                    self.assertEqual(evidence["material"]["version"], scope["version"])
+                    grade = judgement(category=g.WRONG if wrong else g.RIGHT)
+                    grade["parts"] = []
+                    for slot, answer in enumerate((main, extra)):
+                        part = judgement(answer, g.WRONG if wrong else g.PART)["parts"][
+                            0
+                        ]
+                        if slot:
+                            part["marks"].reverse()
+                        grade["parts"].append(part)
+                    feedback = self.cli("grade", **ref, grade=grade)
+                    self.assertEqual(self.cli("resume", sid=sid)["feedback"], feedback)
+                    self.assertEqual("reference" in feedback, reply == g.FULL)
+                    self.cli("end", sid=sid)
+                    recap = self.cli("recap", sid=sid)
+                    self.assertEqual(recap["current"]["coverage"][1], count)
+                    self.assertEqual(recap["current"]["top5"], [pid] if wrong else [])
+                    self.assertEqual(recap["turns"][0]["source"], asked["source"])
+                    self.assertEqual(len(recap["turns"][0]["grades"]), 1)
+        self.assertEqual(len(self.cli("sessions")), len(PACKS) * len(x.MODES))
+        self.cli("doctor")
+
     def test_installed(self):
         """验证安装、三种可见反馈、四模式、复验、恢复和资料不足。"""
         self.cli("panel", fail=True)
@@ -155,7 +252,9 @@ class Installed(unittest.TestCase):
                 )
                 self.assertEqual(self.cli("resume", sid=sid)["feedback"], result)
             if mode == x.STEP:
-                self.assertIsNone(self.cli("candidate", sid=sid)["candidate"])
+                following = self.cli("candidate", sid=sid)
+                self.assertNotEqual(following["candidate"], pick["candidate"])
+                self.assertIn(following["candidate"], following["gaps"])
             self.cli("end", sid=sid)
             recap = self.cli("recap", sid=sid)
             self.assertEqual(recap["turns"][0]["source"], source)

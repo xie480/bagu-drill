@@ -122,7 +122,7 @@ def start(store, q):
         "请先接入并确认此版本资料",
     )
     require(
-        any(cat.ready(p, config) for p in points.values()), "缺少该岗位和场景的双重依据"
+        any(cat.ready(p, config) for p in points.values()), "缺少该岗位和场景的可练资料"
     )
     sid = uid()
     session = dict(
@@ -258,6 +258,16 @@ def choose(store, session, q):
     _, pid, available = min(eligible)
     p = points[pid]
     prior = previous.get(pid)
+    sim = p.get("simulation")
+    example = None
+    if (
+        sim
+        and mode != RETRY
+        and sim["role"] == cfg["role"]
+        and cfg["scene"] in sim["scenes"]
+        and digest(normalize(sim["question"])) not in asked
+    ):
+        example = sim["question"]
     return dict(
         result,
         candidate=pid,
@@ -266,6 +276,7 @@ def choose(store, session, q):
         level=p["level"],
         support=sorted(cat.matches(p, cfg)),
         interview_questions=available,
+        simulation_question=example,
         previous=prior and prior["question"],
         snapshot=p["snapshot"],
     )

@@ -30,8 +30,10 @@ class TraceTests(Flow):
         self.call(c.ingest, batch=b)
         p = execute(dict(action="catalog", pid="aof", **scope))["data"]
         b["sources"]["new"] = b["sources"].pop("redis")
-        for item in b["points"][0]["rubric"]:
-            item["ref"] = "new"
+        for point in b["points"]:
+            for item in point["rubric"]:
+                if item["ref"] == "redis":
+                    item["ref"] = "new"
         self.call(c.ingest, batch=b)
         latest = execute(dict(action="catalog", pid="aof", **scope))["data"]
         self.assertEqual(latest["epoch"], p["epoch"])

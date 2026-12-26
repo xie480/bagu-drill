@@ -1,0 +1,473 @@
+{
+  "stack": "RocketMQ",
+  "version": "5.x",
+  "sources": {
+    "broker": {
+      "url": "https://rocketmq.apache.org/docs/4.x/introduction/02whatis/",
+      "locator": "What is RocketMQ",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "ha": {
+      "url": "https://rocketmq.apache.org/docs/deploymentOperations/01deploy/",
+      "locator": "Deployment Method",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "m04messagequeue": {
+      "url": "https://rocketmq.apache.org/docs/domainModel/04messagequeue/",
+      "locator": "Message Queue",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "store": {
+      "url": "https://raw.githubusercontent.com/apache/rocketmq/rocketmq-all-5.1.4/store/src/main/java/org/apache/rocketmq/store/ConsumeQueue.java",
+      "locator": "RocketMQ 5.1.4 ConsumeQueue.java · CQ_STORE_UNIT_SIZE",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "源码",
+      "version": "5.x"
+    },
+    "mroute": {
+      "url": "https://rocketmq.apache.org/docs/bestPractice/01bestpractice/",
+      "locator": "Basic Best Practices",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "ling": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/664192060047568896",
+      "origin": "https://www.nowcoder.com/discuss/664192060047568896",
+      "scene": "社招",
+      "role": "后端",
+      "locator": "领星-Java开发岗技术面",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "m04transactionmessage": {
+      "url": "https://rocketmq.apache.org/docs/featureBehavior/04transactionmessage/",
+      "locator": "Transaction Message",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "intern": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/456619357251129344",
+      "origin": "https://www.nowcoder.com/discuss/456619357251129344",
+      "scene": "校招",
+      "role": "后端",
+      "locator": "字节面经（3+3）· 抖音开放平台实习一面",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "m03fifomessage": {
+      "url": "https://rocketmq.apache.org/docs/featureBehavior/03fifomessage/",
+      "locator": "Ordered Message",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "m02delaymessage": {
+      "url": "https://rocketmq.apache.org/docs/featureBehavior/02delaymessage/",
+      "locator": "Delay Message",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "m04message3": {
+      "url": "https://rocketmq.apache.org/docs/4.x/producer/04message3/",
+      "locator": "Delayed Message Sending",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "m08consumerloadbalance": {
+      "url": "https://rocketmq.apache.org/docs/featureBehavior/08consumerloadbalance/",
+      "locator": "Consumer Load Balancing",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    },
+    "m10consumerretrypolicy": {
+      "url": "https://rocketmq.apache.org/docs/featureBehavior/10consumerretrypolicy/",
+      "locator": "Consumption Retry",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "5.x"
+    }
+  },
+  "points": [
+    {
+      "id": "route",
+      "area": "架构",
+      "goal": "路由发现",
+      "condition": "RocketMQ 5.x",
+      "level": "基础",
+      "terms": [
+        "NameServer",
+        "路由注册"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "broker",
+          "claim": "Broker 向多个 NameServer 注册路由，客户端从可达实例发现地址",
+          "checked": true
+        },
+        {
+          "ref": "ha",
+          "claim": "NameServer 负责发现，Broker 承担消息存储和投递，5.x SDK 还可通过 Proxy 接入",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "一个 NameServer 宕了，客户端还能找到 Broker 吗？",
+        "pitfall": "把注册中心当消息存储",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "queue",
+      "area": "架构",
+      "goal": "主题与队列",
+      "condition": "RocketMQ 5.x",
+      "level": "基础",
+      "terms": [
+        "Topic",
+        "MessageQueue"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "m04messagequeue",
+          "claim": "Topic 是逻辑分类，消息实际落到其中一条队列",
+          "checked": true
+        },
+        {
+          "ref": "m04messagequeue",
+          "claim": "队列有各自的偏移序列，可以分摊存储和消费",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "一个 Topic 为什么还要分成多个 MessageQueue？",
+        "pitfall": "跨队列的偏移能直接比较",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "store",
+      "area": "存储",
+      "goal": "索引定位",
+      "condition": "RocketMQ 5.1.4 文件型 ConsumeQueue",
+      "level": "机制",
+      "terms": [
+        "CommitLog",
+        "ConsumeQueue"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "store",
+          "claim": "文件型 ConsumeQueue 按逻辑位置定位索引项，记录物理偏移、大小和标签相关信息",
+          "checked": true
+        },
+        {
+          "ref": "store",
+          "claim": "按偏移和长度访问 CommitLog，队列索引不再保存一份完整正文",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "给定一个队列的逻辑位点，Broker 如何找到消息正文？",
+        "pitfall": "把物理偏移当消费进度",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "send",
+      "area": "可靠性",
+      "goal": "发送结果",
+      "condition": "RocketMQ 5.x",
+      "level": "挑战",
+      "terms": [
+        "SYNC_FLUSH",
+        "刷盘"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "ling",
+          "claim": "第2节，RocketMQ 消息丢失防治",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "mroute",
+          "claim": "先看同步或异步刷盘，异步确认后可能还没持久化",
+          "checked": true
+        },
+        {
+          "ref": "ha",
+          "claim": "再看主从复制确认和故障范围，磁盘同步和副本同步是两件事",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Broker 已经返回发送成功，主机突然断电还会丢消息吗？",
+        "pitfall": "把同步发送当同步刷盘",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "transaction",
+      "area": "一致性",
+      "goal": "事务回查",
+      "condition": "RocketMQ 5.x",
+      "level": "机制",
+      "terms": [
+        "半消息",
+        "事务回查"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "intern",
+          "claim": "抖音开放平台一面第4题，事务消息执行流程",
+          "checked": true,
+          "interview": {
+            "question": "RocketMQ 事务消息的执行流程是怎样的？",
+            "locator": "抖音开放平台一面第4题，事务消息执行流程",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "m04transactionmessage",
+          "claim": "半消息暂不可投递，本地事务结果决定提交或回滚",
+          "checked": true
+        },
+        {
+          "ref": "m04transactionmessage",
+          "claim": "状态不明时 Broker 回查生产方，按持久业务状态返回结果，不重复执行业务",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "RocketMQ 事务消息的执行流程是怎样的？",
+        "pitfall": "靠进程内变量回答回查",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "fifo",
+      "area": "顺序",
+      "goal": "消息组",
+      "condition": "RocketMQ 5.x",
+      "level": "机制",
+      "terms": [
+        "MessageGroup",
+        "FIFO"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "m03fifomessage",
+          "claim": "使用 FIFO 主题，以订单为消息组，由同一生产者串行发送",
+          "checked": true
+        },
+        {
+          "ref": "m03fifomessage",
+          "claim": "消费端按组顺序处理并确认，组间不保证顺序",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "用 RocketMQ 5.x 怎么让同一订单的状态变化按顺序处理？",
+        "pitfall": "多个生产者同时发送也有确定业务顺序",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "timer",
+      "area": "调度",
+      "goal": "定时投递",
+      "condition": "RocketMQ 5.x 延迟主题，对照 4.x 等级接口",
+      "level": "基础",
+      "terms": [
+        "延迟级别",
+        "投递时间戳"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "m02delaymessage",
+          "claim": "5.x 延迟消息使用指定投递时间的毫秒时间戳，需符合允许范围",
+          "checked": true
+        },
+        {
+          "ref": "m04message3",
+          "claim": "4.x 经典接口设置延迟等级，不能直接把等级值当成绝对时间",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "从 4.x 迁到 5.x，延迟投递的时间参数怎么改？",
+        "pitfall": "把相对秒数当毫秒时间戳",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "balance",
+      "area": "消费",
+      "goal": "重平衡上限",
+      "condition": "RocketMQ 5.x，对照 4.x 客户端",
+      "level": "挑战",
+      "terms": [
+        "重平衡",
+        "负载均衡"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "m08consumerloadbalance",
+          "claim": "队列粒度分配时，同组消费者多于队列会有空闲，老客户端要注意这个上限",
+          "checked": true
+        },
+        {
+          "ref": "m08consumerloadbalance",
+          "claim": "5.x 支持消息粒度共享同一队列，要看客户端类型和消费方式",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "队列只有四条，第五个消费者一定空闲吗？",
+        "pitfall": "用 4.x 的队列分配解释所有客户端",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "retry",
+      "area": "消费",
+      "goal": "失败重投",
+      "condition": "RocketMQ 5.x",
+      "level": "机制",
+      "terms": [
+        "消费重试",
+        "死信"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "m10consumerretrypolicy",
+          "claim": "消费返回失败或超时可能触发重投，重试间隔和上限依策略而定",
+          "checked": true
+        },
+        {
+          "ref": "m10consumerretrypolicy",
+          "claim": "超过重试次数进入死信队列，需要排查并处理残留业务",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "PushConsumer 处理失败后，消息会经历什么？",
+        "pitfall": "用失败重试主动做业务限流",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "replica",
+      "area": "高可用",
+      "goal": "主从故障",
+      "condition": "RocketMQ 5.x 传统主从，无自动切换控制器",
+      "level": "挑战",
+      "terms": [
+        "主从复制",
+        "故障切换"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "ha",
+          "claim": "同步复制要等待副本，减少复制窗口但增加写延迟",
+          "checked": true
+        },
+        {
+          "ref": "ha",
+          "claim": "传统主从的从节点不会仅因同步复制自动升主，需另行安排切换机制",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "传统主从部署里打开同步复制，主节点挂了就能自动接管写入吗？",
+        "pitfall": "同步复制等同自动选主",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    }
+  ]
+}

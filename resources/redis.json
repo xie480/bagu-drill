@@ -29,6 +29,242 @@
       "checked": true,
       "type": "官方",
       "version": "7.0"
+    },
+    "rdata-types": {
+      "url": "https://redis.io/docs/latest/develop/data-types/",
+      "locator": "Redis data types",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rmemory-optimization": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/memory-optimization/",
+      "locator": "Memory optimization",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "conf": {
+      "url": "https://raw.githubusercontent.com/redis/redis/7.0/redis.conf",
+      "locator": "Redis 7.0 redis.conf · THREADED I/O / AOF / ADVANCED CONFIG",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "源码",
+      "version": "7.0"
+    },
+    "obj": {
+      "url": "https://raw.githubusercontent.com/redis/redis/7.0.15/src/object.c",
+      "locator": "Redis 7.0.15 object.c · createStringObject / createQuicklistObject / createZsetObject",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "源码",
+      "version": "7.0"
+    },
+    "spring": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/353156396214591488",
+      "origin": "https://www.nowcoder.com/discuss/353156396214591488",
+      "scene": "校招",
+      "role": "后端",
+      "locator": "分享下菜鸡的Java春招历程，附面经",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "event": {
+      "url": "https://raw.githubusercontent.com/redis/redis/7.0.15/src/ae.c",
+      "locator": "Redis 7.0.15 ae.c · aeProcessEvents",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "源码",
+      "version": "7.0"
+    },
+    "rlatency": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/",
+      "locator": "Diagnosing latency issues",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "six": {
+      "url": "https://redis.io/blog/diving-into-redis-6/",
+      "locator": "Diving into Redis 6 · I/O threading",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "net": {
+      "url": "https://raw.githubusercontent.com/redis/redis/7.0.15/src/networking.c",
+      "locator": "Redis 7.0.15 networking.c · handleClientsWithPendingReadsUsingThreads",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "源码",
+      "version": "7.0"
+    },
+    "rexpire": {
+      "url": "https://redis.io/docs/latest/commands/expire/",
+      "locator": "EXPIRE",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "reviction": {
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+      "locator": "Key eviction",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "runlink": {
+      "url": "https://redis.io/docs/latest/commands/unlink/",
+      "locator": "UNLINK",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rh": {
+      "url": "https://redis.io/docs/latest/operate/rs/monitoring/observability/",
+      "locator": "Redis Software observability and monitoring guidance",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "aws": {
+      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+      "locator": "Caching challenges and strategies",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rslowlog-get": {
+      "url": "https://redis.io/docs/latest/commands/slowlog-get/",
+      "locator": "SLOWLOG GET",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "cache": {
+      "url": "https://aws.amazon.com/caching/best-practices/",
+      "locator": "Caching Best Practices",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "acache-aside": {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "locator": "Cache-Aside Pattern",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rreplication": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/replication/",
+      "locator": "Redis replication",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rsentinel": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/",
+      "locator": "High availability with Redis Sentinel",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rcluster-spec": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+      "locator": "Redis cluster specification",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rscaling": {
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/",
+      "locator": "Scale with Redis Cluster",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rdistributed-locks": {
+      "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/",
+      "locator": "Distributed Locks with Redis",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "intern": {
+      "type": "面经",
+      "url": "https://www.nowcoder.com/discuss/456619357251129344",
+      "origin": "https://www.nowcoder.com/discuss/456619357251129344",
+      "scene": "校招",
+      "role": "后端",
+      "locator": "字节面经（3+3）· 抖音开放平台实习一面",
+      "at": "2026-12-26",
+      "checked": true
+    },
+    "reval-intro": {
+      "url": "https://redis.io/docs/latest/develop/programmability/eval-intro/",
+      "locator": "Scripting with Lua",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rtransactions": {
+      "url": "https://redis.io/docs/latest/develop/using-commands/transactions/",
+      "locator": "Transactions",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rstreams": {
+      "url": "https://redis.io/docs/latest/develop/data-types/streams/",
+      "locator": "Redis Streams",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rpubsub": {
+      "url": "https://redis.io/docs/latest/develop/pubsub/",
+      "locator": "Redis Pub/sub",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "rpipelining": {
+      "url": "https://redis.io/docs/latest/develop/using-commands/pipelining/",
+      "locator": "Redis pipelining",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "官方",
+      "version": "7.0"
+    },
+    "quicklist": {
+      "url": "https://raw.githubusercontent.com/redis/redis/7.0.15/src/quicklist.h",
+      "locator": "Redis 7.0.15 quicklist.h · quicklistNode / PACKED",
+      "checked": true,
+      "at": "2026-12-26",
+      "type": "源码",
+      "version": "7.0"
     }
   },
   "points": [
@@ -66,7 +302,1166 @@
           "claim": "7.0 采用多段结构，基础文件至多一个，增量文件可有多个",
           "checked": true
         }
-      ]
+      ],
+      "simulation": {
+        "question": "Redis 7.0 开启 AOF 后，重启时怎样重建数据？",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ],
+        "pitfall": "把多段 AOF 当成固定的单个日志文件"
+      }
+    },
+    {
+      "id": "types",
+      "area": "数据类型",
+      "goal": "集合选型",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "集合",
+        "Set"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rdata-types",
+          "claim": "Set 保存唯一成员，交集可求共同关注",
+          "checked": true
+        },
+        {
+          "ref": "rdata-types",
+          "claim": "List 允许重复且保留顺序，按分数排名才需要有序集合",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "关注关系既要去重又要算共同关注，你会选哪种 Redis 类型？",
+        "pitfall": "把有序和唯一当成同一属性",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "hash",
+      "area": "编码",
+      "goal": "小哈希扩容",
+      "condition": "Redis OSS 7.0，对照 6.2",
+      "level": "机制",
+      "terms": [
+        "listpack",
+        "紧凑编码"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "Hash 底层与扩容（原文提到旧编码）",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "rmemory-optimization",
+          "claim": "7.0 小 Hash 可用 listpack，6.2 的对应紧凑编码是 ziplist",
+          "checked": true
+        },
+        {
+          "ref": "conf",
+          "claim": "条目数或字段、值长度超出配置阈值会转为哈希表",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "一个小 Hash 加入长字段后内存突然增加，你怎么解释？",
+        "pitfall": "只看字段数",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "zset",
+      "area": "编码",
+      "goal": "排行榜索引",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "skiplist",
+        "跳表"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "Redis 底层结构与跳表",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "obj",
+          "claim": "常规编码用字典按成员找到分数",
+          "checked": true
+        },
+        {
+          "ref": "rmemory-optimization",
+          "claim": "跳表维护分数顺序，小集合可用 listpack",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "大排行榜在 Redis 7.0 里怎样兼顾按成员查分和按分数找人？",
+        "pitfall": "所有规模都用跳表",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "loop",
+      "area": "线程模型",
+      "goal": "多连接调度",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "epoll",
+        "事件循环"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "Redis 性能与多路复用",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "event",
+          "claim": "事件循环通过多路复用收集就绪事件，Linux 可用 epoll",
+          "checked": true
+        },
+        {
+          "ref": "rlatency",
+          "claim": "主线程串行执行普通命令，耗时操作延后其他请求",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 一条命令执行得很慢，为什么其他连接也会卡？",
+        "pitfall": "多路复用等同并行执行",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "threads",
+      "area": "线程模型",
+      "goal": "I/O线程边界",
+      "condition": "Redis OSS 7.0，对照 6.0 引入的网络线程",
+      "level": "机制",
+      "terms": [
+        "IO线程",
+        "网络线程"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "six",
+          "claim": "Redis 6 起可分担套接字写，读和解析还受 io-threads-do-reads 控制",
+          "checked": true
+        },
+        {
+          "ref": "net",
+          "claim": "普通命令仍由主线程执行，网络并行不消除计算瓶颈",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 7.0 打开多个 I/O 线程后，为什么慢命令仍会阻塞？",
+        "pitfall": "线程数等于命令并发度",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "rdb",
+      "area": "持久化",
+      "goal": "快照恢复点",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "RDB",
+        "快照"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "redis",
+          "claim": "恢复到最近成功保存的快照所代表的数据时点",
+          "checked": true
+        },
+        {
+          "ref": "redis",
+          "claim": "快照之后的写入可能丢失，缩短间隔要付出 fork 和写盘成本",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "只开 RDB，宕机前几分钟的订单缓存还能恢复吗？",
+        "pitfall": "把保存完成时间当快照时点",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "rewrite",
+      "area": "持久化",
+      "goal": "在线重写",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "manifest",
+        "清单"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "AOF 重写流程",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "redis",
+          "claim": "子进程按当前数据生成新基文件，父进程把新写入记入新增量文件",
+          "checked": true
+        },
+        {
+          "ref": "conf",
+          "claim": "成功后原子切换清单，开启 aof-use-rdb-preamble 时基文件采用 RDB 格式",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 7.0 的 AOF 重写期间还在写入，最后怎么切到新文件？",
+        "pitfall": "把混合持久化理解成同时加载两份完整数据",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "fsync",
+      "area": "持久化",
+      "goal": "刷盘与延迟",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "fsync",
+        "刷盘"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "redis",
+          "claim": "always 更频繁等待同步，everysec 通常在后台每秒同步",
+          "checked": true
+        },
+        {
+          "ref": "redis",
+          "claim": "故障时可能损失最近约一秒的写，需根据可接受的数据损失和延迟决定",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "写延迟飙升，想从 always 切到 everysec，你会怎么评估？",
+        "pitfall": "把写入系统缓存当成持久落盘",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "expire",
+      "area": "内存",
+      "goal": "过期回收",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "TTL",
+        "过期"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "过期删除与定期检索",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "rexpire",
+          "claim": "访问时发现已过期就被动删除",
+          "checked": true
+        },
+        {
+          "ref": "rexpire",
+          "claim": "主动过期周期性抽查设置了过期时间的键",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 的过期键是怎么删除的？",
+        "pitfall": "到点立即全量扫描",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "evict",
+      "area": "内存",
+      "goal": "淘汰范围",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "LRU",
+        "LFU"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i4",
+          "claim": "Redis 内存淘汰策略",
+          "checked": true,
+          "interview": {
+            "question": "Redis 有哪些内存淘汰策略？",
+            "locator": "Redis 内存淘汰策略",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "reviction",
+          "claim": "达到 maxmemory 后可拒绝新增内存的写，或从全体键、带过期时间的键中淘汰",
+          "checked": true
+        },
+        {
+          "ref": "reviction",
+          "claim": "可按近似 LRU、LFU 或随机选择，volatile-ttl 优先剩余时间短的键",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 有哪些内存淘汰策略？",
+        "pitfall": "把淘汰触发条件说成 TTL 到期",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "big",
+      "area": "运维",
+      "goal": "大键删除",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "大键",
+        "Big Key"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rlatency",
+          "claim": "大量元素同步释放会阻塞主线程，先核对键规模和耗时",
+          "checked": true
+        },
+        {
+          "ref": "runlink",
+          "claim": "UNLINK 先移出键空间，大对象释放交给后台，仍要考虑释放期间的内存",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "删一个几百万成员的集合时服务卡住了，怎么降低再发生的风险？",
+        "pitfall": "异步释放等于内存立刻下降",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "hot",
+      "area": "运维",
+      "goal": "热点读倾斜",
+      "condition": "Redis OSS 7.0，按键统计读取热点，仅借用运维手册通用方法",
+      "level": "挑战",
+      "terms": [
+        "热键",
+        "Hot Key"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rh",
+          "claim": "按键看访问频率和分片负载，单键集中访问会压垮所在节点",
+          "checked": true
+        },
+        {
+          "ref": "aws",
+          "claim": "读多可加本地副本分担压力，同时约束过期和可接受的陈旧时间",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "一个很小的商品键把单个分片打满了，你会怎么处理？",
+        "pitfall": "只按字节数排查热点",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "latency",
+      "area": "运维",
+      "goal": "慢日志边界",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "SLOWLOG",
+        "慢查询"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rslowlog-get",
+          "claim": "慢日志计命令执行时间，不含客户端网络传输",
+          "checked": true
+        },
+        {
+          "ref": "rlatency",
+          "claim": "对齐延迟尖峰与网络、排队、fork 或系统调度停顿",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "客户端超时很多，慢日志却几乎为空，你下一步查什么？",
+        "pitfall": "把空慢日志当作服务全链路正常",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "penetration",
+      "area": "缓存保护",
+      "goal": "无效查询",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "缓存穿透",
+        "负缓存"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "Redis 穿透和雪崩解决方式",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "aws",
+          "claim": "不存在的结果未缓存会导致反复回源，可短期缓存空结果",
+          "checked": true
+        },
+        {
+          "ref": "aws",
+          "claim": "负缓存需要独立过期策略，防止新建商品长期不可见",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "大量查询不存在的商品一直打到数据库，你会怎么拦？",
+        "pitfall": "把暂时故障永久记成不存在",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "stampede",
+      "area": "缓存保护",
+      "goal": "单键并发回源",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "缓存击穿",
+        "请求合并"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i4",
+          "claim": "击穿、穿透、雪崩概念和解决",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "aws",
+          "claim": "同一键合并正在进行的加载，只让少量请求回源",
+          "checked": true
+        },
+        {
+          "ref": "aws",
+          "claim": "其他请求等待共享结果或在允许范围内用旧值，限制等待时间",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "爆款刚过期，几千个线程同时查库，怎么压住这波请求？",
+        "pitfall": "给同一个键随机过期就能挡住并发",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "avalanche",
+      "area": "缓存保护",
+      "goal": "批量失效",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "缓存雪崩",
+        "错峰过期"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "Redis 穿透和雪崩解决方式",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "cache",
+          "claim": "分散预热或打散过期时间，避免大量不同键同时回源",
+          "checked": true
+        },
+        {
+          "ref": "aws",
+          "claim": "限制回源并发，允许时降级到旧值，保护下游容量",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "一批缓存每天零点一起失效，数据库被打满，怎么改？",
+        "pitfall": "只给单个热点加锁",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "consistency",
+      "area": "缓存一致性",
+      "goal": "并发回填",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "Cache Aside",
+        "旁路缓存"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "缓存一致性",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "acache-aside",
+          "claim": "先提交数据库再失效缓存可减少删后读旧库的窗口",
+          "checked": true
+        },
+        {
+          "ref": "acache-aside",
+          "claim": "并发读仍可能把早先读到的旧值回填，TTL 可限制持续时间，强一致读需另选路径",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "商品改价后已经删了缓存，为什么还有人能读到旧价？",
+        "pitfall": "把双写当作原子操作",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "sync",
+      "area": "高可用",
+      "goal": "复制断线续传",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "PSYNC",
+        "增量同步"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "Redis 主从复制过程",
+          "checked": true,
+          "interview": {
+            "question": "Redis 主从复制的过程是怎样的？",
+            "locator": "Redis 主从复制过程",
+            "checked": true
+          }
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "rreplication",
+          "claim": "副本用复制 ID 和偏移请求同步，历史匹配且积压缓冲足够时可部分续传",
+          "checked": true
+        },
+        {
+          "ref": "rreplication",
+          "claim": "无法续传时全量传输快照再接收后续命令流",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 主从复制的过程是怎样的？",
+        "pitfall": "断线一定要重传全库",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "sentinel",
+      "area": "高可用",
+      "goal": "哨兵选主",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "Sentinel",
+        "哨兵"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "i2",
+          "claim": "哨兵选主策略和优先级",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "rsentinel",
+          "claim": "达到 quorum 可判客观下线，执行故障转移还要获得多数授权并满足 quorum",
+          "checked": true
+        },
+        {
+          "ref": "rsentinel",
+          "claim": "筛掉不合格副本后按较小优先级值、较新复制偏移、较小运行 ID 依次比较",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 哨兵怎么选主？",
+        "pitfall": "混淆选举执行者和选择新主库",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "loss",
+      "area": "高可用",
+      "goal": "切主丢写",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "异步复制",
+        "故障转移"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rreplication",
+          "claim": "异步复制允许主库应答时副本尚未收到写入",
+          "checked": true
+        },
+        {
+          "ref": "rcluster-spec",
+          "claim": "落后副本晋升可能丢写，等待副本确认只能降低风险",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "主库已经返回写成功，切主后这条记录为什么还可能消失？",
+        "pitfall": "把副本数量等同强一致",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "slots",
+      "area": "集群",
+      "goal": "键到槽的映射",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "slot",
+        "哈希槽"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rcluster-spec",
+          "claim": "常规键用 CRC16 对 16384 取模，合法哈希标签改变参与计算的部分",
+          "checked": true
+        },
+        {
+          "ref": "rcluster-spec",
+          "claim": "槽归属决定目标主节点，多键命令通常要求同槽",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis Cluster 怎么决定一个键该发给哪台机器？",
+        "pitfall": "对节点数量取模",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "move",
+      "area": "集群",
+      "goal": "在线扩缩容",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "reshard",
+        "迁槽"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "spring",
+          "claim": "不停服增加集群机器",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "rscaling",
+          "claim": "扩缩容通过重新分配槽并迁移键实现，迁移中同槽键可能在两端",
+          "checked": true
+        },
+        {
+          "ref": "rcluster-spec",
+          "claim": "ASK 只临时转向并先发 ASKING，MOVED 才指示更新槽路由",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "扩容搬槽时客户端收到 ASK，应该怎么处理？",
+        "pitfall": "把临时重定向永久写入路由表",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "lock",
+      "area": "并发",
+      "goal": "租约过期",
+      "condition": "Redis OSS 7.0",
+      "level": "挑战",
+      "terms": [
+        "租约",
+        "分布式锁"
+      ],
+      "core": true,
+      "jobs": [
+        {
+          "ref": "intern",
+          "claim": "抖音开放平台一面第3题，分布式锁加解锁",
+          "checked": true
+        }
+      ],
+      "rubric": [
+        {
+          "ref": "rdistributed-locks",
+          "claim": "获取时用 SET NX 加过期时间和唯一令牌，租约过期后别人可能已经持锁",
+          "checked": true
+        },
+        {
+          "ref": "rdistributed-locks",
+          "claim": "释放要原子比较令牌再删除，仍需防止旧持有者继续写下游",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "用单实例 Redis 抢锁，业务超时后旧线程回来解锁会有什么风险？",
+        "pitfall": "直接 DEL 或把续期当成绝对互斥",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "lua",
+      "area": "并发",
+      "goal": "脚本隔离",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "Lua",
+        "EVAL"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "reval-intro",
+          "claim": "脚本执行期间其他命令不能插入检查和扣减之间",
+          "checked": true
+        },
+        {
+          "ref": "rlatency",
+          "claim": "长脚本也会阻塞其他请求，需限制循环和操作规模",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "把库存检查和扣减放进 Lua，对并发请求有什么影响？",
+        "pitfall": "原子执行意味着没有阻塞成本",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "watch",
+      "area": "并发",
+      "goal": "乐观事务",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "MULTI",
+        "EXEC",
+        "WATCH"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rtransactions",
+          "claim": "排队阶段出错可导致 EXEC 拒绝执行，执行期单条报错不会回滚其他命令",
+          "checked": true
+        },
+        {
+          "ref": "rtransactions",
+          "claim": "WATCH 监视键被修改会使 EXEC 放弃执行，需由调用方决定重试",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 事务从监视键到执行命令，哪些失败会让整批更新都不执行？",
+        "pitfall": "把执行期错误当成自动回滚",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "stream",
+      "area": "消息",
+      "goal": "消费确认",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "PEL",
+        "待处理列表"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rstreams",
+          "claim": "常规 XREADGROUP 读取但未确认的条目留在组的待处理列表",
+          "checked": true
+        },
+        {
+          "ref": "rstreams",
+          "claim": "检查空闲时间后用 XAUTOCLAIM 等接管，处理成功再 XACK，注意重复副作用",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Stream 消费者读完就崩了，组里的其他实例怎么接手？",
+        "pitfall": "确认等同删除流条目",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "pubsub",
+      "area": "消息",
+      "goal": "离线订阅",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "发布订阅",
+        "Pub/Sub"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rpubsub",
+          "claim": "Pub/Sub 至多一次，离线期间不为该订阅者保留消息",
+          "checked": true
+        },
+        {
+          "ref": "rstreams",
+          "claim": "需要补读可用 Stream 并记录位置，同时确保数据没有被裁剪",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "订阅者断网十分钟，重连后能补收这段时间的通知吗？",
+        "pitfall": "重订阅会自动重放",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "pipeline",
+      "area": "性能",
+      "goal": "批量传输",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "流水线",
+        "Pipeline"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "rpipelining",
+          "claim": "批量发送再读取响应，减少往返等待和系统调用",
+          "checked": true
+        },
+        {
+          "ref": "rtransactions",
+          "claim": "服务端需缓存响应，应分批控制内存，流水线本身没有事务隔离",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "客户端连续写一万条独立记录，Pipeline 能改善什么？",
+        "pitfall": "把批量传输当原子提交",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "string",
+      "area": "编码",
+      "goal": "字符串表示",
+      "condition": "Redis OSS 7.0",
+      "level": "基础",
+      "terms": [
+        "SDS",
+        "embstr",
+        "raw"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "obj",
+          "claim": "可表示为整数的值有机会使用整数编码，逻辑类型仍是 String",
+          "checked": true
+        },
+        {
+          "ref": "obj",
+          "claim": "文本由 SDS 表示，短串可用 embstr 合并分配，长串可用 raw",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "用 SET 存一个计数值和一段长文本，Redis 内部一定用同一种表示吗？",
+        "pitfall": "把逻辑类型和内部编码混用",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "intset",
+      "area": "编码",
+      "goal": "整数集合转换",
+      "condition": "Redis OSS 7.0，对照 7.2",
+      "level": "机制",
+      "terms": [
+        "intset",
+        "整数集合"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "conf",
+          "claim": "纯整数小集合可用 intset，加入非整数或超出条目限制后转为哈希表",
+          "checked": true
+        },
+        {
+          "ref": "rmemory-optimization",
+          "claim": "7.2 才增加小 Set 的 listpack 选项，不能套到 7.0",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 7.0 的小整数集合加一个非数字成员，会发生什么？",
+        "pitfall": "把 Hash 的编码切换套给 Set",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
+    },
+    {
+      "id": "list",
+      "area": "编码",
+      "goal": "列表内存布局",
+      "condition": "Redis OSS 7.0",
+      "level": "机制",
+      "terms": [
+        "quicklist",
+        "listpack"
+      ],
+      "core": false,
+      "jobs": [],
+      "rubric": [
+        {
+          "ref": "quicklist",
+          "claim": "quicklist 串联节点，普通紧凑节点内用 listpack 装多个元素，减少逐项指针开销",
+          "checked": true
+        },
+        {
+          "ref": "conf",
+          "claim": "节点大小可配置，还能保留两端节点不压缩、压缩内部节点来节省空间",
+          "checked": true
+        }
+      ],
+      "simulation": {
+        "question": "Redis 7.0 的长 List 怎么兼顾两端操作和内存占用？",
+        "pitfall": "把每个元素都当成独立链表节点",
+        "role": "后端",
+        "scenes": [
+          "校招",
+          "社招"
+        ]
+      }
     }
   ]
 }
