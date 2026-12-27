@@ -18,7 +18,8 @@ def install(home):
     with tempfile.TemporaryDirectory(dir=target.parent) as staging:
         package = Path(staging) / target.name
         package.mkdir()
-        shutil.copy2(ROOT / "SKILL.md", package)
+        for name in ("SKILL.md", "LICENSE", "NOTICE.md"):
+            shutil.copy2(ROOT / name, package)
         for name, pattern in (
             ("scripts", "*.py"),
             ("resources", "*.json"),

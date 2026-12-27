@@ -357,3 +357,7 @@ ruff format --check --no-cache install.py scripts tests
 ---
 
 [Skill 工作流](SKILL.md) · [调用协议](references/protocol.md) · [架构与数据设计](doc/ARCHITECTURE.md) · [产品需求](doc/PRD.md)
+
+## 许可证
+
+本项目原创软件和文档采用 [MIT License](LICENSE)。第三方资料、依赖及标识的授权边界见 [NOTICE.md](NOTICE.md)。
