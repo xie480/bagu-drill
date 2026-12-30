@@ -88,6 +88,7 @@ def panel(store, q):
         else "尚无画像证据，先接入目标栈并建立基线",
     )
     return dict(
+        targeted_sessions=True,
         profiles=profiles,
         history={str(i): v for i, v in enumerate(history, 1)},
         selected=config,
@@ -96,7 +97,8 @@ def panel(store, q):
         scenes=cat.SCENES,
         modes=MODES,
         replies=g.REPLIES,
-        active=live and dict(sid=live["id"], config=live["config"]),
+        active=live and dict(sid=live["id"], config=live["config"],
+                             **({"target_pid": live["target_pid"]} if "target_pid" in live else {})),
         finishing=store.get("state", "finishing"),
         pending=[i for i, v in store.all("maintenance").items() if not v.get("done")],
     )
@@ -134,7 +136,15 @@ def start(store, q):
         status=ACTIVE,
         before=summary(store, key),
     )
-    if config["mode"] == RETRY:
+    if "target_pid" in q:
+        fields(q, "target_pid")
+        target_pid = q["target_pid"]
+        require(target_pid in points and cat.ready(points[target_pid], config),
+                "专项考点不在已确认的岗位及版本资料中")
+        session["target_pid"] = target_pid
+        require(choose(store, session, {}).get("candidate") == target_pid,
+                "专项考点不符合当前模式，请调整范围或模式")
+    elif config["mode"] == RETRY:
         require(
             choose(store, session, {}).get("candidate"), "暂无可复验记录，请改选模式"
         )
@@ -144,7 +154,10 @@ def start(store, q):
         store.put("state", "history", history + [context])
     store.put("session", sid, session)
     store.put("state", "active", sid)
-    return dict(sid=sid, config=config)
+    result = dict(sid=sid, config=config)
+    if "target_pid" in session:
+        result["target_pid"] = session["target_pid"]
+    return result
 
 
 def session_for(store, q, live=True):
@@ -152,7 +165,7 @@ def session_for(store, q, live=True):
     session = store.get("session", q["sid"])
     require(session and (not live or session["status"] == ACTIVE), "场次不存在或已结束")
     require(
-        not set(q).intersection((*OPTIONS, "select", "config")),
+        not set(q).intersection((*OPTIONS, "select", "config", "target_pid")),
         "配置已锁定，请结束后另开",
     )
     return session
@@ -176,6 +189,9 @@ def choose(store, session, q):
     previous = {}
     local = set()
     target = 0
+    scope = session.get("target_pid")
+    require(not scope or not q.get("retest") or q["retest"] == scope,
+            "复验考点不能超出专项范围")
     for t in history:
         pid, _ = resolve(t, retired)
         recent[pid] += 1
@@ -201,6 +217,9 @@ def choose(store, session, q):
         store.get("confirmed", key) == digest(points), "资料已更新，需重新完成补充确认"
     )
     for pid, p in points.items():
+        if scope and pid != scope:
+            rejected["不在专项范围"] += 1
+            continue
         row = rows[pid]
         if not cat.ready(p, cfg):
             rejected["来源、岗位或版本"] += 1
@@ -209,7 +228,7 @@ def choose(store, session, q):
             core.append(pid)
         weak = row["status"] == WEAK or row["open"]
         reason = None
-        if row["status"] == KNOWN and (pid in local or q.get("retest") != pid):
+        if row["status"] == KNOWN and (pid in local or (q.get("retest") != pid and scope != pid)):
             reason = "已掌握"
         elif mode == RETRY and not weak:
             reason = "非弱项或错题"
@@ -244,7 +263,8 @@ def choose(store, session, q):
         excluded=dict(rejected),
         suggest=bool(core) and all(rows[i]["tested"] for i in core),
         gaps=[
-            i for i, p in points.items() if cat.ready(p, cfg) and not rows[i]["tested"]
+            i for i, p in points.items()
+            if (not scope or i == scope) and cat.ready(p, cfg) and not rows[i]["tested"]
         ],
     )
     if result["suggest"]:
@@ -438,6 +458,8 @@ def resume(store, q):
     session = session_for(store, q, False)
     t = last(store, session)
     result = dict(config=session["config"], status=session["status"], sid=session["id"])
+    if "target_pid" in session:
+        result["target_pid"] = session["target_pid"]
     if not t:
         return dict(result, stage="选题" if session["status"] == ACTIVE else "复盘")
     result["tid"] = t["id"]

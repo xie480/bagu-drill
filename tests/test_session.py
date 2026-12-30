@@ -83,6 +83,44 @@ class Flow(Isolated):
 class SessionTests(Flow):
     """检验展示、锁定、追问、判分和收尾。"""
 
+    def test_targeted_session(self):
+        """首练按专项锁定考点，独立速过不受影响。"""
+        cfg = dict(CONFIG, mode=x.FAST)
+        self.assertTrue(self.read(x.panel)["targeted_sessions"])
+        regular = self.call(x.start, select=cfg, confirmed=True)["sid"]
+        self.assertNotEqual(self.read(x.candidate, sid=regular)["candidate"], "plan")
+        self.call(x.end, sid=regular)
+        for target in (None, "", "missing", [], True):
+            with self.assertRaises(s.Invalid):
+                self.call(x.start, select=cfg, confirmed=True, target_pid=target)
+        with self.assertRaises(s.Invalid):
+            self.call(x.start, select=dict(cfg, mode=x.RETRY), confirmed=True, target_pid="plan")
+        reply = self.call(x.start, select=cfg, confirmed=True, target_pid="plan")
+        self.assertEqual(reply["target_pid"], "plan")
+        sid = reply["sid"]
+        self.assertEqual(self.read(x.panel)["active"]["target_pid"], "plan")
+        self.assertEqual(self.read(x.resume, sid=sid)["target_pid"], "plan")
+        chosen = self.read(x.candidate, sid=sid)
+        self.assertEqual(chosen["candidate"], "plan")
+        self.assertEqual(chosen["gaps"], ["plan"])
+        with self.assertRaises(s.Invalid):
+            self.read(x.candidate, sid=sid, target_pid="replicate")
+        with self.assertRaises(s.Invalid):
+            self.read(x.candidate, sid=sid, retest="replicate")
+        with self.assertRaises(s.Invalid):
+            self.call(x.ask, sid=sid, pid="replicate", snapshot=chosen["snapshot"], question="为何")
+        ref = self.ask(sid, text="如何解释 SQL 执行计划？")
+        self.call(x.answer, **ref, slot=0, text="我的回答")
+        self.call(x.grade, **ref, grade=judgement())
+        self.assertIsNone(self.read(x.candidate, sid=sid)["candidate"])
+        self.call(x.end, sid=sid)
+        recap = self.read(x.recap, sid=sid)
+        self.assertEqual(recap["session"]["target_pid"], "plan")
+        self.assertEqual(recap["turns"][0]["pid"], "plan")
+        again = self.call(x.start, select=cfg, confirmed=True)["sid"]
+        self.assertNotEqual(self.read(x.candidate, sid=again)["candidate"], "plan")
+        self.assertNotIn("target_pid", self.read(x.resume, sid=again))
+
     def test_panel(self):
         """面板完整，历史按编号预填，显式选择优先。"""
         panel = self.read(x.panel, select={"stack": "MySQL"})
