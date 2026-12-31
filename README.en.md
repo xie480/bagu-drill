@@ -4,7 +4,7 @@
 
 <h1 align="center">bagu-drill · Technical Interview Practice</h1>
 
-<p align="center"><a href="README.md">简体中文</a> | <strong>English</strong></p>
+<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 <p align="center">
   Practice technical interviews in Chinese with Codex. Answer one question at a time, and pick up next time where you left off.

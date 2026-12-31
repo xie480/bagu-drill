@@ -4,7 +4,7 @@
 
 <h1 align="center">八股陪练</h1>
 
-<p align="center"><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
 <p align="center">
   在 Codex 里用中文练技术面试。一次答一道，下一场从上次没讲清的地方继续。
